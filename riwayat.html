@@ -33,23 +33,31 @@
   .atas a {
     color: #fff;
     text-decoration: none;
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 6px;
-    background: rgba(255,255,255,.14);
-    font-size: 16px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.2);
+    transition: background .15s, transform .1s;
+    flex-shrink: 0;
   }
+  .atas a:hover { background: rgba(255,255,255,.25); }
+  .atas a:active { transform: scale(0.95); }
   .atas a.buat-baru {
     width: auto;
-    padding: 0 10px;
-    font-size: 12px;
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 12.5px;
     font-weight: 600;
     margin-left: auto;
     background: #FFB300;
+    border-color: #FFB300;
     color: #10231C;
   }
+  .atas a.buat-baru:hover { background: #ffc12e; }
   .atas h1 { font-size: 14px; }
 
   main { max-width: 780px; margin: 0 auto; padding: 12px; }
@@ -225,9 +233,20 @@
 <body>
 
 <div class="atas">
-  <a href="index.html" aria-label="Kembali ke beranda">&larr;</a>
+  <a href="index.html" aria-label="Kembali ke beranda" title="Kembali ke Beranda">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5"/>
+      <path d="M12 19l-7-7 7-7"/>
+    </svg>
+  </a>
   <h1>Riwayat Nota &amp; Rekap</h1>
-  <a href="nota.html" class="buat-baru">+ Nota Baru</a>
+  <a href="nota.html" class="buat-baru">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 5v14"/>
+      <path d="M5 12h14"/>
+    </svg>
+    <span>Nota Baru</span>
+  </a>
 </div>
 
 <main>

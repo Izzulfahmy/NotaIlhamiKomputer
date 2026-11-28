@@ -15,8 +15,30 @@
 :root { --utama: #07553B; --muda: #E8F2EE; --garis: #D9E0E6; --redup: #5F6B76; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.35; background: #F3F5F7; color: #17232E; padding-bottom: 68px; }
 .atas { background: var(--utama); color: #fff; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
-.atas a { color: #fff; text-decoration: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; background: rgba(255,255,255,.14); font-size: 16px; }
-.atas a.link-riwayat { width: auto; padding: 0 10px; font-size: 12px; font-weight: 600; margin-left: auto; }
+.atas a {
+  color: #fff;
+  text-decoration: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.2);
+  transition: background .15s, transform .1s;
+  flex-shrink: 0;
+}
+.atas a:hover { background: rgba(255,255,255,.25); }
+.atas a:active { transform: scale(0.95); }
+.atas a.link-riwayat {
+  width: auto;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-left: auto;
+}
 .atas h1 { font-size: 14px; }
 .atas p { font-size: 11px; opacity: .8; }
 .tab { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--garis); }
@@ -220,9 +242,20 @@ body.lihat #form { display: none; }
 <body>
 
 <div class="atas">
-  <a href="index.html" aria-label="Kembali ke beranda">&larr;</a>
+  <a href="index.html" aria-label="Kembali ke beranda" title="Kembali ke Beranda">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5"/>
+      <path d="M12 19l-7-7 7-7"/>
+    </svg>
+  </a>
   <div><h1>Nota Pembelian &amp; Servis</h1><p>Ilhami Komputer</p></div>
-  <a href="riwayat.html" class="link-riwayat">Riwayat &rarr;</a>
+  <a href="riwayat.html" class="link-riwayat">
+    <span>Riwayat</span>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14"/>
+      <path d="M12 5l7 7-7 7"/>
+    </svg>
+  </a>
 </div>
 <div class="tab">
   <button type="button" id="tabIsi" class="aktif">Isi Data</button>
@@ -388,6 +421,6 @@ body.lihat #form { display: none; }
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="nota.js?v=8"></script>
+<script src="nota.js?v=9"></script>
 </body>
 </html>
