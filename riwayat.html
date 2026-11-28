@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riwayat Nota &amp; Rekap - Ilhami Komputer</title>
+<meta name="theme-color" content="#07553B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --utama: #07553B; --muda: #E8F2EE; --garis: #D9E0E6; --redup: #5F6B76; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    background: #F3F5F7;
+    color: #17232E;
+    padding-bottom: 32px;
+  }
+  .atas {
+    background: var(--utama);
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .atas a {
+    color: #fff;
+    text-decoration: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: rgba(255,255,255,.14);
+    font-size: 16px;
+  }
+  .atas a.buat-baru {
+    width: auto;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: auto;
+    background: #FFB300;
+    color: #10231C;
+  }
+  .atas h1 { font-size: 14px; }
+
+  main { max-width: 780px; margin: 0 auto; padding: 12px; }
+
+  /* Kartu Ringkasan */
+  .rekap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kartu-rekap {
+    background: #fff;
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .kartu-rekap span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--redup);
+  }
+  .kartu-rekap strong {
+    display: block;
+    font-size: 14.5px;
+    margin-top: 2px;
+    color: var(--utama);
+    font-variant-numeric: tabular-nums;
+  }
+  .kartu-rekap.sisa strong { color: #B42318; }
+
+  /* Bilah Filter & Backup */
+  .panel {
+    background: #fff;
+    border: 1px solid var(--garis);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 135px 120px;
+    gap: 6px;
+  }
+  @media (max-width: 560px) {
+    .filter-grid { grid-template-columns: 1fr 1fr; }
+    .filter-grid input[type="search"] { grid-column: 1 / -1; }
+  }
+  input, select {
+    width: 100%;
+    height: 32px;
+    padding: 0 9px;
+    font: inherit;
+    color: #17232E;
+    background: #fff;
+    border: 1px solid #C5CFD8;
+    border-radius: 6px;
+  }
+  input:focus, select:focus {
+    outline: 0;
+    border-color: var(--utama);
+    box-shadow: 0 0 0 3px rgba(7,85,59,.15);
+  }
+  .aksi-db {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--garis);
+  }
+  .tombol {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid #C5CFD8;
+    border-radius: 6px;
+    background: #fff;
+    color: #17232E;
+    font: 600 12px system-ui, sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tombol:hover { background: #F8FAFC; }
+  .tombol.utama { background: var(--utama); border-color: var(--utama); color: #fff; }
+  .tombol.bahaya { color: #B42318; border-color: #FECACA; background: #FEF2F2; }
+
+  /* Daftar Nota */
+  .daftar { display: flex; flex-direction: column; gap: 8px; }
+  .item-nota {
+    background: #fff;
+    border: 1px solid var(--garis);
+    border-left: 5px solid var(--utama);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .item-nota.status-dp { border-left-color: #F59E0B; }
+  .item-nota.status-belum { border-left-color: #DC2626; }
+  .info-utama { min-width: 0; flex: 1; }
+  .baris-atas {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .nomor { font-weight: 700; font-size: 12.5px; color: var(--utama); }
+  .tgl { font-size: 11.5px; color: var(--redup); }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+  }
+  .badge.lunas { background: #DCFCE7; color: #166534; }
+  .badge.dp { background: #FEF3C7; color: #92400E; }
+  .badge.belum { background: #FEE2E2; color: #991B1B; }
+
+  .pelanggan { font-weight: 700; font-size: 14px; color: #17232E; }
+  .rincian-teks {
+    font-size: 12px;
+    color: var(--redup);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .sisi-kanan {
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .nominal { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .sisa-kecil { font-size: 11px; color: #B42318; font-weight: 600; }
+  .tombol-grup { display: flex; gap: 5px; }
+
+  .kosong {
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #C5CFD8;
+    border-radius: 8px;
+    padding: 36px 16px;
+    color: var(--redup);
+  }
+  .kosong strong { display: block; font-size: 14px; color: #17232E; margin-bottom: 4px; }
+
+  #kabar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 20;
+    background: #17232E;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  #kabar:empty { display: none; }
+</style>
+</head>
+<body>
+
+<div class="atas">
+  <a href="index.html" aria-label="Kembali ke beranda">&larr;</a>
+  <h1>Riwayat Nota &amp; Rekap</h1>
+  <a href="nota.html" class="buat-baru">+ Nota Baru</a>
+</div>
+
+<main>
+  <div class="rekap-grid">
+    <div class="kartu-rekap">
+      <span>Jumlah Transaksi</span>
+      <strong id="rekapJumlah">0 Nota</strong>
+    </div>
+    <div class="kartu-rekap">
+      <span>Total Omzet</span>
+      <strong id="rekapOmzet">Rp 0</strong>
+    </div>
+    <div class="kartu-rekap sisa">
+      <span>Sisa / Piutang</span>
+      <strong id="rekapSisa">Rp 0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="filter-grid">
+      <input type="search" id="cari" placeholder="Cari no. nota, nama pelanggan, HP, atau barang/jasa...">
+      <input type="month" id="filterBulan" aria-label="Filter bulan">
+      <select id="filterStatus" aria-label="Filter status">
+        <option value="semua">Semua Status</option>
+        <option value="lunas">Lunas</option>
+        <option value="dp">DP</option>
+        <option value="belum">Belum Bayar</option>
+      </select>
+    </div>
+    <div class="aksi-db">
+      <button type="button" class="tombol" id="btnExport">Export Backup (.json)</button>
+      <button type="button" class="tombol" id="btnImport">Import Backup</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
+  <div id="wadahDaftar" class="daftar"></div>
+</main>
+
+<div id="kabar" role="status"></div>
+
+<script>
+'use strict';
+const KUNCI_RIWAYAT = 'ilhami-riwayat';
+const $ = id => document.getElementById(id);
+const ribuan = n => (Number(n) || 0).toLocaleString('id-ID');
+const angka = t => Number(String(t).replace(/\D/g, '')) || 0;
+
+function bacaRiwayat() {
+  try { return JSON.parse(localStorage.getItem(KUNCI_RIWAYAT)) || []; } catch { return []; }
+}
+function tulisRiwayat(data) {
+  try { localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(data)); } catch {}
+}
+
+function infoKabar(teks) {
+  $('kabar').textContent = teks;
+  clearTimeout(window._jedaKabar);
+  if (teks) window._jedaKabar = setTimeout(() => $('kabar').textContent = '', 2800);
+}
+
+function hitungRingkasan(item) {
+  if (item.ringkasan) return item.ringkasan;
+  let sub = 0;
+  (item.barang || []).forEach(b => { sub += angka(b.qty) * angka(b.harga); });
+  const diskon = angka(item.diskon);
+  const dp = angka(item.dp);
+  const totalNet = Math.max(0, sub - diskon);
+  const sisa = Math.max(0, totalNet - dp);
+  return { sub, diskon, dp, totalNet, sisa };
+}
+
+function render() {
+  const semua = bacaRiwayat();
+  const kata = $('cari').value.trim().toLowerCase();
+  const bulan = $('filterBulan').value;
+  const statusFilter = $('filterStatus').value;
+
+  const tersaring = semua.filter(item => {
+    if (bulan && !(item.tanggal || '').startsWith(bulan)) return false;
+    const st = item.status || 'belum';
+    if (statusFilter !== 'semua' && st !== statusFilter) return false;
+    if (kata) {
+      const daftarBarang = (item.barang || []).map(b => b.nama).join(' ');
+      const gabungan = `${item.nomor} ${item.nama} ${item.hp} ${item.alamat} ${item.unitLain} ${daftarBarang}`.toLowerCase();
+      if (!gabungan.includes(kata)) return false;
+    }
+    return true;
+  });
+
+  // Hitung rekap
+  let totalOmzet = 0;
+  let totalSisa = 0;
+  tersaring.forEach(item => {
+    const r = hitungRingkasan(item);
+    totalOmzet += r.totalNet;
+    if (item.status !== 'lunas') {
+      totalSisa += r.sisa;
+    }
+  });
+
+  $('rekapJumlah').textContent = `${tersaring.length} Nota`;
+  $('rekapOmzet').textContent = `Rp ${ribuan(totalOmzet)}`;
+  $('rekapSisa').textContent = `Rp ${ribuan(totalSisa)}`;
+
+  const wadah = $('wadahDaftar');
+  if (!tersaring.length) {
+    wadah.innerHTML = `
+      <div class="kosong">
+        <strong>Belum ada riwayat nota</strong>
+        <p>${semua.length ? 'Tidak ada nota yang cocok dengan kata kunci atau filter.' : 'Klik tombol Simpan, PDF, atau Cetak pada halaman Nota untuk menyimpannya di sini.'}</p>
+      </div>`;
+    return;
+  }
+
+  wadah.replaceChildren(...tersaring.map(item => {
+    const r = hitungRingkasan(item);
+    const st = item.status || 'belum';
+    const labelSt = st === 'lunas' ? 'Lunas' : st === 'dp' ? 'DP' : 'Belum Bayar';
+    const tglIndo = (item.tanggal || '').split('-').reverse().join('/');
+    const ringkasanItem = (item.barang || [])
+      .filter(b => b.nama && b.nama.trim())
+      .map(b => `${b.nama} (${b.qty}x)`)
+      .join(', ') || 'Tanpa rincian item';
+
+    const card = document.createElement('div');
+    card.className = `item-nota status-${st}`;
+    card.innerHTML = `
+      <div class="info-utama">
+        <div class="baris-atas">
+          <span class="nomor">${item.nomor || '-'}</span>
+          <span class="tgl">• ${tglIndo || '-'}</span>
+          <span class="badge ${st}">${labelSt}</span>
+        </div>
+        <div class="pelanggan">${item.nama || 'Pelanggan Umum'} ${item.hp ? `<span style="font-weight:400;font-size:12px;color:#5F6B76">(${item.hp})</span>` : ''}</div>
+        <div class="rincian-teks"></div>
+      </div>
+      <div class="sisi-kanan">
+        <div>
+          <div class="nominal">Rp ${ribuan(r.totalNet)}</div>
+          ${st !== 'lunas' && r.sisa > 0 ? `<div class="sisa-kecil">Sisa: Rp ${ribuan(r.sisa)}</div>` : ''}
+        </div>
+        <div class="tombol-grup">
+          <a href="nota.html?buka=${encodeURIComponent(item.nomor)}" class="tombol utama" style="text-decoration:none">Buka / Cetak</a>
+          <button type="button" class="tombol bahaya" data-hapus="${item.nomor}">Hapus</button>
+        </div>
+      </div>`;
+
+    card.querySelector('.rincian-teks').textContent = ringkasanItem;
+    card.querySelector('[data-hapus]').onclick = () => {
+      if (!confirm(`Hapus nota ${item.nomor} (${item.nama || 'Pelanggan Umum'}) dari riwayat?`)) return;
+      const sisaData = bacaRiwayat().filter(x => x.nomor !== item.nomor);
+      tulisRiwayat(sisaData);
+      render();
+      infoKabar(`Nota ${item.nomor} dihapus`);
+    };
+    return card;
+  }));
+}
+
+// Export Backup JSON
+$('btnExport').onclick = () => {
+  const data = bacaRiwayat();
+  if (!data.length) {
+    infoKabar('Belum ada data riwayat untuk di-backup.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const tgl = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `Backup_Nota_Ilhami_${tgl}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  infoKabar(`Backup ${data.length} nota berhasil diunduh`);
+};
+
+// Import Backup JSON
+$('btnImport').onclick = () => $('fileImport').click();
+$('fileImport').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const masuk = JSON.parse(ev.target.result);
+      if (!Array.isArray(masuk)) throw new Error('Format tidak valid');
+      const lama = bacaRiwayat();
+      const map = new Map(lama.map(item => [item.nomor, item]));
+      masuk.forEach(item => { if (item && item.nomor) map.set(item.nomor, item); });
+      const gabungan = Array.from(map.values()).sort((a, b) => (b.disimpanPada || '').localeCompare(a.disimpanPada || ''));
+      tulisRiwayat(gabungan);
+      render();
+      infoKabar(`Berhasil memulihkan ${masuk.length} data nota`);
+    } catch {
+      infoKabar('File backup JSON tidak valid.');
+    }
+    $('fileImport').value = '';
+  };
+  reader.readAsText(file);
+};
+
+$('cari').oninput = render;
+$('filterBulan').onchange = render;
+$('filterStatus').onchange = render;
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

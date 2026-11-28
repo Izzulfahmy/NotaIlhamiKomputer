@@ -23,7 +23,7 @@
   h1 { font-size: 1.7rem; letter-spacing: 1px; margin-top: 8px; }
   .layanan { font-size: 0.85rem; font-weight: 700; color: #07553B; margin-top: 6px; }
   main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 28px 16px; }
-  h2 { font-size: 1rem; margin-bottom: 12px; }
+  h2 { font-size: 1rem; margin-bottom: 12px; color: #475569; text-transform: uppercase; letter-spacing: .5px; }
   .menu {
     display: block;
     background: #fff;
@@ -33,12 +33,30 @@
     border-radius: 8px;
     padding: 18px 20px;
     box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    transition: background .15s, color .15s, transform .1s;
   }
   .menu + .menu { margin-top: 12px; }
+  .menu.riwayat { border-left-color: #07553B; }
   .menu:hover, .menu:focus-visible { background: #07553B; color: #fff; }
+  .menu:active { transform: scale(0.99); }
+  .menu-atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .menu strong { display: block; font-size: 1.15rem; }
-  .menu span { display: block; font-size: 0.9rem; margin-top: 4px; }
-  footer { text-align: center; font-size: 0.8rem; line-height: 1.6; padding: 16px; }
+  .menu span { display: block; font-size: 0.9rem; margin-top: 4px; opacity: .85; }
+  .lencana {
+    display: inline-block;
+    background: #E8F2EE;
+    color: #07553B;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .menu:hover .lencana, .menu:focus-visible .lencana {
+    background: #FFB300;
+    color: #10231C;
+  }
+  footer { text-align: center; font-size: 0.8rem; line-height: 1.6; padding: 16px; color: #475569; }
 </style>
 </head>
 <body>
@@ -57,14 +75,22 @@
 </header>
 
 <main>
-  <h2>Menu</h2>
+  <h2>Menu Aplikasi</h2>
 
   <a class="menu" href="nota.html">
-    <strong>Nota Pembelian &amp; Servis</strong>
-    <span>Isi data, lihat hasilnya, lalu tekan Cetak Nota.</span>
+    <div class="menu-atas">
+      <strong>Nota Pembelian &amp; Servis</strong>
+    </div>
+    <span>Buat nota baru, isi rincian barang/jasa, cetak, atau unduh PDF.</span>
   </a>
 
-  <!-- Menu baru: salin blok <a class="menu"> di atas, lalu ganti href dan teksnya -->
+  <a class="menu riwayat" href="riwayat.html">
+    <div class="menu-atas">
+      <strong>Riwayat Nota &amp; Rekap</strong>
+      <span class="lencana" id="jumlahRiwayat">0 Nota</span>
+    </div>
+    <span>Cari nota lama, buka untuk cetak ulang/edit, rekap omzet, &amp; backup data.</span>
+  </a>
 </main>
 
 <footer>
@@ -72,6 +98,12 @@
   Telp / WA: 085213655760
 </footer>
 
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script>
+  try {
+    const daftar = JSON.parse(localStorage.getItem('ilhami-riwayat')) || [];
+    document.getElementById('jumlahRiwayat').textContent = `${daftar.length} Nota`;
+  } catch {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>

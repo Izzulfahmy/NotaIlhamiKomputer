@@ -1,7 +1,7 @@
 'use strict';
 const UNIT = ['PC', 'Printer', 'Jaringan', 'CCTV'];
 const KELENGKAPAN = ['Tas', 'Charger/Adaptor', 'Kabel Power', 'Tinta'];
-const MAKS = 10, KUNCI = 'ilhami-nota';
+const MAKS = 10, KUNCI = 'ilhami-nota', KUNCI_RIWAYAT = 'ilhami-riwayat';
 const DEFAULT_NAMA = 'Izzul Fahmi';
 const form = document.getElementById('form');
 const daftar = document.getElementById('daftar');
@@ -11,6 +11,8 @@ const angka = t => Number(String(t).replace(/\D/g, '')) || 0;
 const ribuan = n => n.toLocaleString('id-ID');
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return {}; } };
 const tulis = d => { try { localStorage.setItem(KUNCI, JSON.stringify(d)); } catch {} };
+const bacaRiwayat = () => { try { return JSON.parse(localStorage.getItem(KUNCI_RIWAYAT)) || []; } catch { return []; } };
+const tulisRiwayat = r => { try { localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(r)); } catch {} };
 const dua = n => String(n).padStart(2, '0');
 
 function hariIni() {
@@ -23,6 +25,43 @@ function infoKabar(teks) {
   $('kabar').textContent = teks;
   clearTimeout(window._jedaKabar);
   if (teks) window._jedaKabar = setTimeout(() => $('kabar').textContent = '', 2800);
+}
+
+// Simpan nota saat ini ke database lokal (ilhami-riwayat)
+function simpanKeRiwayat(tampilkanNotif = false) {
+  const d = ambilData();
+  const barangValid = d.barang.filter(b => b.nama.trim() || angka(b.harga));
+  if (!d.nama.trim() && !barangValid.length) {
+    if (tampilkanNotif) infoKabar('Isi nama pelanggan atau minimal 1 barang/jasa dulu.');
+    return false;
+  }
+
+  let sub = 0;
+  barangValid.forEach(b => { sub += angka(b.qty) * angka(b.harga); });
+  const diskon = angka(d.diskon);
+  const dp = angka(d.dp);
+  const totalNet = Math.max(0, sub - diskon);
+  const sisa = Math.max(0, totalNet - dp);
+
+  const rekaman = {
+    ...d,
+    ringkasan: { sub, diskon, dp, totalNet, sisa },
+    disimpanPada: new Date().toISOString()
+  };
+
+  const riwayat = bacaRiwayat();
+  const idx = riwayat.findIndex(item => item.nomor === d.nomor);
+  if (idx >= 0) {
+    riwayat[idx] = rekaman;
+  } else {
+    riwayat.unshift(rekaman);
+  }
+  tulisRiwayat(riwayat);
+
+  if (tampilkanNotif) {
+    infoKabar(`Nota ${d.nomor} tersimpan ke Riwayat`);
+  }
+  return true;
 }
 
 function buatCek(wadah, nama, pilihan) {
@@ -174,17 +213,19 @@ function tab(lihat) {
   scrollTo(0, 0);
 }
 
-// Download PDF presisi 100% dengan logo SVG ter-render sempurna
+// Download PDF presisi 100% + otomatis simpan ke riwayat
 async function unduhPdf() {
+  simpanKeRiwayat(false);
+
   if (typeof html2pdf === 'undefined') {
-    infoKabar('Library PDF belum termuat. Gunakan Cetak Nota -> Save as PDF.');
+    infoKabar('Library PDF belum termuat. Gunakan Cetak -> Save as PDF.');
     return;
   }
 
   const btn = $('unduhPdf');
   const teksAsli = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Menyusun PDF...';
+  btn.textContent = 'Proses...';
 
   const d = ambilData();
   const isA4 = d.kertas === 'a4';
@@ -213,7 +254,6 @@ async function unduhPdf() {
   });
   if (isA4) klonNota.style.borderBottom = '1px dashed #000';
 
-  // Konversi <svg class="logo"> menjadi <img> Data URI agar tidak hilang di html2canvas
   const svgLogo = klonNota.querySelector('svg.logo');
   if (svgLogo) {
     const svgClone = svgLogo.cloneNode(true);
@@ -231,7 +271,6 @@ async function unduhPdf() {
   overlay.appendChild(klonNota);
   document.body.appendChild(overlay);
 
-  // Tunggu logo <img> selesai dimuat dan render 2 frame
   const imgBaru = klonNota.querySelector('img.logo');
   if (imgBaru && !imgBaru.complete) {
     await new Promise(resolve => { imgBaru.onload = resolve; imgBaru.onerror = resolve; });
@@ -266,9 +305,9 @@ async function unduhPdf() {
 
   try {
     await html2pdf().set(opsi).from(klonNota).save();
-    infoKabar(`PDF berhasil diunduh: ${namaFile}`);
+    infoKabar(`PDF diunduh & nota disimpan: ${namaFile}`);
   } catch (err) {
-    infoKabar('Gagal membuat PDF. Coba gunakan Cetak Nota.');
+    infoKabar('Gagal membuat PDF. Coba gunakan Cetak.');
   } finally {
     overlay.remove();
     btn.disabled = false;
@@ -300,7 +339,11 @@ form.addEventListener('submit', e => e.preventDefault());
 $('tambah').onclick = () => { tambahBarang(); perbarui(); daftar.lastElementChild.querySelector('input').focus(); };
 $('tabIsi').onclick = () => tab(false);
 $('tabLihat').onclick = () => tab(true);
-$('cetak').onclick = () => window.print();
+$('simpanRiwayat').onclick = () => simpanKeRiwayat(true);
+$('cetak').onclick = () => {
+  simpanKeRiwayat(false);
+  window.print();
+};
 $('unduhPdf').onclick = unduhPdf;
 $('baru').onclick = () => {
   $('dialog').returnValue = '';
@@ -327,13 +370,29 @@ $('dialog').addEventListener('close', () => {
 });
 addEventListener('resize', skala);
 
+// Cek apakah halaman dibuka dari riwayat (?buka=NOMOR_NOTA)
+const params = new URLSearchParams(location.search);
+const nomorBuka = params.get('buka');
 const awal = baca();
-muat(awal.draf || {
-  nomor: nomorNota(awal.urut || 1),
-  tanggal: hariIni(),
-  teknisi: DEFAULT_NAMA,
-  penjual: DEFAULT_NAMA,
-  status: 'lunas',
-  kertas: 'a5'
-});
+
+if (nomorBuka) {
+  const ditemukan = bacaRiwayat().find(item => item.nomor === nomorBuka);
+  if (ditemukan) {
+    muat(ditemukan);
+    infoKabar(`Memuat nota ${nomorBuka}`);
+    history.replaceState(null, '', 'nota.html');
+  } else {
+    muat(awal.draf || { nomor: nomorNota(awal.urut || 1), tanggal: hariIni(), teknisi: DEFAULT_NAMA, penjual: DEFAULT_NAMA, status: 'lunas', kertas: 'a5' });
+  }
+} else {
+  muat(awal.draf || {
+    nomor: nomorNota(awal.urut || 1),
+    tanggal: hariIni(),
+    teknisi: DEFAULT_NAMA,
+    penjual: DEFAULT_NAMA,
+    status: 'lunas',
+    kertas: 'a5'
+  });
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

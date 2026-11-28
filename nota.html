@@ -16,6 +16,7 @@
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.35; background: #F3F5F7; color: #17232E; padding-bottom: 68px; }
 .atas { background: var(--utama); color: #fff; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
 .atas a { color: #fff; text-decoration: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; background: rgba(255,255,255,.14); font-size: 16px; }
+.atas a.link-riwayat { width: auto; padding: 0 10px; font-size: 12px; font-weight: 600; margin-left: auto; }
 .atas h1 { font-size: 14px; }
 .atas p { font-size: 11px; opacity: .8; }
 .tab { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--garis); }
@@ -66,10 +67,11 @@ button:focus-visible { outline: 2px solid #FFB300; outline-offset: 2px; }
 .peringatan { color: #B42318; font-size: 12px; margin-top: 5px; }
 .peringatan:empty { display: none; }
 
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--garis); padding: 9px 12px; display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
-.bar .total-bar { margin-right: auto; font-size: 11px; color: var(--redup); }
-.bar .total-bar strong { display: block; font-size: 15px; color: #17232E; font-variant-numeric: tabular-nums; }
-.tombol { height: 36px; padding: 0 12px; border: 1px solid #C5CFD8; border-radius: 6px; background: #fff; color: #17232E; font: 600 12.5px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--garis); padding: 9px 12px; display: flex; gap: 5px; align-items: center; justify-content: flex-end; overflow-x: auto; }
+.bar .total-bar { margin-right: auto; font-size: 11px; color: var(--redup); flex-shrink: 0; }
+.bar .total-bar strong { display: block; font-size: 14px; color: #17232E; font-variant-numeric: tabular-nums; }
+.tombol { height: 34px; padding: 0 10px; border: 1px solid #C5CFD8; border-radius: 6px; background: #fff; color: #17232E; font: 600 12px system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.tombol.simpan { background: #E8F2EE; border-color: #7BB59F; color: #07553B; }
 .tombol.utama { background: var(--utama); border-color: var(--utama); color: #fff; }
 .tombol.pdf { background: #B42318; border-color: #B42318; color: #fff; }
 .tombol:disabled { opacity: .6; cursor: wait; }
@@ -107,7 +109,6 @@ input, select { height: 29px; margin-top: 2px; }
 .ringkas { margin-top: 7px; padding: 5px 9px; font-size: 12px; }
 .ringkas .akhir { margin-top: 3px; padding-top: 3px; font-size: 14px; }
 .bar { padding: 7px 10px; }
-.tombol { height: 34px; padding: 0 11px; }
 
 /* Grid 5 kolom: B/J (42px) | Nama | Qty | Harga | Hapus */
 .barang, .kepala { display: grid; grid-template-columns: 42px minmax(0, 1fr) 34px 78px 22px; gap: 4px; align-items: center; }
@@ -172,7 +173,7 @@ body.lihat #form { display: none; }
 #nota .pilihan { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1mm; padding-top: .8mm; font-size: 8.5pt; white-space: nowrap; }
 #nota .titik-panjang { height: 4.2mm; line-height: 4mm; font-size: 8pt; white-space: nowrap; overflow: hidden; border-bottom: 1px dotted #000; }
 
-/* Tabel dengan garis seragam (anti garis ganda di PDF/html2canvas) */
+/* Tabel dengan garis seragam */
 #nota table {
   width: 100%;
   border-collapse: separate;
@@ -218,7 +219,11 @@ body.lihat #form { display: none; }
 </head>
 <body>
 
-<div class="atas"><a href="index.html" aria-label="Kembali ke beranda">&larr;</a><div><h1>Nota Pembelian &amp; Servis</h1><p>Ilhami Komputer</p></div></div>
+<div class="atas">
+  <a href="index.html" aria-label="Kembali ke beranda">&larr;</a>
+  <div><h1>Nota Pembelian &amp; Servis</h1><p>Ilhami Komputer</p></div>
+  <a href="riwayat.html" class="link-riwayat">Riwayat &rarr;</a>
+</div>
 <div class="tab">
   <button type="button" id="tabIsi" class="aktif">Isi Data</button>
   <button type="button" id="tabLihat">Lihat Nota</button>
@@ -365,15 +370,16 @@ body.lihat #form { display: none; }
 
 <div class="bar">
   <div class="total-bar"><span id="labelBar">Total</span><strong id="totalBar">Rp 0</strong></div>
-  <button type="button" class="tombol" id="baru">Nota Baru</button>
-  <button type="button" class="tombol pdf" id="unduhPdf">Download PDF</button>
-  <button type="button" class="tombol utama" id="cetak">Cetak Nota</button>
+  <button type="button" class="tombol" id="baru">Baru</button>
+  <button type="button" class="tombol simpan" id="simpanRiwayat">Simpan</button>
+  <button type="button" class="tombol pdf" id="unduhPdf">PDF</button>
+  <button type="button" class="tombol utama" id="cetak">Cetak</button>
 </div>
 <div id="kabar" role="status"></div>
 <dialog id="dialog" aria-labelledby="judulDialog">
   <form method="dialog">
     <h2 id="judulDialog">Buat nota baru?</h2>
-    <p>Isian nota saat ini akan dikosongkan. Cetak atau simpan sebagai PDF dulu jika masih diperlukan.</p>
+    <p>Isian nota saat ini akan dikosongkan. Simpan ke riwayat atau cetak dulu jika masih diperlukan.</p>
     <div class="aksi">
       <button class="tombol" value="batal" autofocus>Batal</button>
       <button class="tombol utama" value="ya" id="ya">Buat Nota Baru</button>
@@ -382,6 +388,6 @@ body.lihat #form { display: none; }
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="nota.js?v=7"></script>
+<script src="nota.js?v=8"></script>
 </body>
 </html>
