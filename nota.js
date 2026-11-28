@@ -54,7 +54,6 @@ function tambahBarang(b = {}) {
     <button type="button" class="tombol hapus" aria-label="Hapus baris">&times;</button>`;
 
   const selJenis = div.querySelector('[data-f=jenis]');
-  // Kompatibilitas mundur jika draf lama masih menyimpan "Barang" atau "Jasa"
   let jenisAwal = b.jenis || 'B';
   if (jenisAwal === 'Barang') jenisAwal = 'B';
   if (jenisAwal === 'Jasa') jenisAwal = 'J';
@@ -100,7 +99,6 @@ function perbarui() {
   kotak('notaUnit', UNIT, d.unit);
   kotak('notaKelengkapan', KELENGKAPAN, d.kelengkapan);
 
-  // Baris rincian: baris kosong dilewati
   const barang = d.barang.filter(b => b.nama.trim() || angka(b.harga));
   let sub = 0;
   $('notaBarang').innerHTML = Array.from({ length: MAKS }, (_, i) =>
@@ -137,7 +135,6 @@ function perbarui() {
   $('labelBar').textContent = dp ? (d.status === 'lunas' ? 'Pelunasan' : 'Sisa bayar') : 'Total';
   $('peringatan').textContent = sub && diskon + dp > sub ? 'Diskon + DP lebih besar dari Sub Total. Periksa lagi angkanya.' : '';
 
-  // Ukuran halaman cetak
   document.body.classList.toggle('a4', d.kertas === 'a4');
   $('halaman').textContent = `@page { size: ${d.kertas === 'a4' ? 'A4 portrait' : '210mm 148mm'}; margin: 0; }`;
   document.title = `Nota ${d.nomor} ${d.nama}`.trim();
@@ -148,7 +145,6 @@ function perbarui() {
 
 function muat(d) {
   form.reset();
-  // Terapkan nilai default sebelum menimpa dari data tersimpan
   form.elements.teknisi.value = DEFAULT_NAMA;
   form.elements.penjual.value = DEFAULT_NAMA;
   form.elements.status.value = 'lunas';
@@ -162,7 +158,6 @@ function muat(d) {
   perbarui();
 }
 
-// Perkecil pratinjau agar pas di layar
 function skala() {
   const bingkai = $('bingkai'), kertas = $('kertas');
   if (!bingkai.clientWidth) return;
@@ -179,7 +174,7 @@ function tab(lihat) {
   scrollTo(0, 0);
 }
 
-// Download PDF presisi 100%
+// Download PDF presisi 100% (tidak terpotong di kiri/kanan)
 async function unduhPdf() {
   if (typeof html2pdf === 'undefined') {
     infoKabar('Library PDF belum termuat. Gunakan Cetak Nota -> Save as PDF.');
@@ -195,25 +190,36 @@ async function unduhPdf() {
   const isA4 = d.kertas === 'a4';
   const namaFile = `Nota_${d.nomor || 'Ilhami'}${d.nama ? '_' + d.nama.trim().replace(/\s+/g, '_') : ''}.pdf`;
 
-  // Kloning nota dalam ukuran fisik sebenarnya agar tidak terpengaruh skala layar HP
-  const wadahSementara = document.createElement('div');
-  Object.assign(wadahSementara.style, {
+  const overlay = document.createElement('div');
+  Object.assign(overlay.style, {
     position: 'fixed',
-    left: '-9999px',
-    top: '0',
-    width: '210mm',
+    inset: '0',
     background: '#fff',
-    zIndex: '-1'
+    zIndex: '99999',
+    overflow: 'auto',
+    display: 'flex',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start'
   });
 
   const klonNota = $('nota').cloneNode(true);
-  klonNota.style.width = '210mm';
-  klonNota.style.height = '147.6mm';
-  klonNota.style.margin = '0';
+  Object.assign(klonNota.style, {
+    width: '210mm',
+    minWidth: '210mm',
+    height: '147.6mm',
+    margin: '0',
+    boxShadow: 'none',
+    transform: 'none'
+  });
   if (isA4) klonNota.style.borderBottom = '1px dashed #000';
 
-  wadahSementara.appendChild(klonNota);
-  document.body.appendChild(wadahSementara);
+  overlay.appendChild(klonNota);
+  document.body.appendChild(overlay);
+
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  const lebarPx = klonNota.offsetWidth;
+  const tinggiPx = klonNota.offsetHeight;
 
   const opsi = {
     margin: 0,
@@ -222,9 +228,14 @@ async function unduhPdf() {
     html2canvas: {
       scale: 3,
       useCORS: true,
-      letterRendering: true,
-      width: 794, // 210mm pada 96dpi
-      windowWidth: 794
+      scrollX: 0,
+      scrollY: 0,
+      x: 0,
+      y: 0,
+      width: lebarPx,
+      height: tinggiPx,
+      windowWidth: lebarPx,
+      windowHeight: tinggiPx
     },
     jsPDF: {
       unit: 'mm',
@@ -239,7 +250,7 @@ async function unduhPdf() {
   } catch (err) {
     infoKabar('Gagal membuat PDF. Coba gunakan Cetak Nota.');
   } finally {
-    wadahSementara.remove();
+    overlay.remove();
     btn.disabled = false;
     btn.textContent = teksAsli;
   }
