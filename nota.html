@@ -42,7 +42,6 @@ button:focus-visible { outline: 2px solid #FFB300; outline-offset: 2px; }
 .cek + input { margin: 0 0 12px; }
 .cek + input:last-child { margin-bottom: 0; }
 
-.barang, .kepala { display: grid; grid-template-columns: minmax(0, 1fr) 40px 86px 28px; gap: 4px; align-items: center; }
 .kepala { font-size: 11px; font-weight: 600; color: var(--redup); margin-bottom: 4px; }
 .barang { margin-bottom: 4px; }
 .barang input { margin: 0; }
@@ -67,11 +66,13 @@ button:focus-visible { outline: 2px solid #FFB300; outline-offset: 2px; }
 .peringatan { color: #B42318; font-size: 12px; margin-top: 5px; }
 .peringatan:empty { display: none; }
 
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--garis); padding: 9px 12px; display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--garis); padding: 9px 12px; display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
 .bar .total-bar { margin-right: auto; font-size: 11px; color: var(--redup); }
 .bar .total-bar strong { display: block; font-size: 15px; color: #17232E; font-variant-numeric: tabular-nums; }
-.tombol { height: 36px; padding: 0 16px; border: 1px solid #C5CFD8; border-radius: 6px; background: #fff; color: #17232E; font: 600 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.tombol { height: 36px; padding: 0 12px; border: 1px solid #C5CFD8; border-radius: 6px; background: #fff; color: #17232E; font: 600 12.5px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
 .tombol.utama { background: var(--utama); border-color: var(--utama); color: #fff; }
+.tombol.pdf { background: #B42318; border-color: #B42318; color: #fff; }
+.tombol:disabled { opacity: .6; cursor: wait; }
 
 dialog { margin: auto; width: min(340px, calc(100% - 32px)); border: 0; border-radius: 10px; padding: 18px; color: #17232E; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
 dialog::backdrop { background: rgba(15,25,35,.45); }
@@ -81,7 +82,8 @@ dialog .aksi { display: flex; justify-content: flex-end; gap: 8px; }
 #kabar { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 20; background: #17232E; color: #fff; padding: 8px 14px; border-radius: 6px; white-space: nowrap; font-size: 12.5px; }
 #kabar:empty { display: none; }
 .petunjuk { font-size: 12px; color: var(--redup); margin: 8px 0; }
-/* Jarak dirapatkan */
+
+/* Jarak dirapatkan & Kolom B / J */
 .atas { padding: 6px 12px; }
 .atas p { display: none; }
 .tab button { padding: 7px; }
@@ -98,20 +100,39 @@ input, select { height: 29px; margin-top: 2px; }
 .empat label { gap: 3px; padding: 0 3px; font-size: 11px; }
 .empat input { width: 12px; height: 12px; }
 .cek + input { margin-bottom: 7px; }
-.barang, .kepala { grid-template-columns: minmax(0, 1fr) 36px 84px 24px; }
 .barang { margin-bottom: 3px; }
-.barang .hapus { height: 29px; width: 24px; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 400; color: #98A2AC; }
+.barang .hapus { height: 29px; width: 22px; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 400; color: #98A2AC; }
 #tambah { height: 27px; margin-top: 2px; }
 .segmen span { line-height: 27px; }
 .ringkas { margin-top: 7px; padding: 5px 9px; font-size: 12px; }
 .ringkas .akhir { margin-top: 3px; padding-top: 3px; font-size: 14px; }
 .bar { padding: 7px 10px; }
-.tombol { height: 34px; padding: 0 13px; }
-.barang, .kepala { grid-template-columns: 68px minmax(0, 1fr) 32px 76px 22px; }
-.barang select { margin: 0; padding: 0 2px; font-size: 12px; }
+.tombol { height: 34px; padding: 0 11px; }
+
+/* Grid 5 kolom: B/J (42px) | Nama | Qty | Harga | Hapus */
+.barang, .kepala { display: grid; grid-template-columns: 42px minmax(0, 1fr) 34px 78px 22px; gap: 4px; align-items: center; }
+.barang select[data-f=jenis] {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  text-align-last: center;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.barang select[data-f=jenis].tipe-b {
+  background: #E8F2EE;
+  color: #07553B;
+  border-color: #7BB59F;
+}
+.barang select[data-f=jenis].tipe-j {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #F59E0B;
+}
 .barang input { padding: 0 6px; }
-.barang .hapus { width: 22px; }
 #nota .jenis { font-size: 7.5pt; font-weight: bold; margin-right: 1.2mm; }
+
 /* iPhone memperbesar layar jika huruf isian di bawah 16px */
 @supports (-webkit-touch-callout: none) { input, select { font-size: 16px; } }
 
@@ -197,7 +218,7 @@ body.lihat #form { display: none; }
     <div class="grid">
       <label>No. Nota<input name="nomor" maxlength="22"></label>
       <label>Tanggal<input name="tanggal" type="date"></label>
-      <label class="penuh">Teknisi<input name="teknisi" maxlength="22" placeholder="Nama teknisi"></label>
+      <label class="penuh">Teknisi<input name="teknisi" maxlength="22" value="Izzul Fahmi" placeholder="Nama teknisi"></label>
     </div>
   </fieldset>
   <fieldset>
@@ -218,8 +239,8 @@ body.lihat #form { display: none; }
     <input name="kelengkapanLain" maxlength="40" aria-label="Kelengkapan lain" placeholder="Kelengkapan lain, mis. Mouse">
   </fieldset>
   <fieldset>
-    <legend>Barang / Jasa</legend>
-    <div class="kepala" aria-hidden="true"><span>Jenis</span><span>Nama</span><span>Qty</span><span>Harga (Rp)</span></div>
+    <legend>Barang / Jasa (B = Barang, J = Jasa)</legend>
+    <div class="kepala" aria-hidden="true"><span>B/J</span><span>Nama</span><span>Qty</span><span>Harga (Rp)</span></div>
     <div id="daftar"></div>
     <button type="button" id="tambah">+ Tambah baris (maks. 10)</button>
   </fieldset>
@@ -231,9 +252,9 @@ body.lihat #form { display: none; }
       <div class="penuh">
         <p class="sub-judul">Status pembayaran</p>
         <div class="segmen" role="radiogroup" aria-label="Status pembayaran">
-          <label><input type="radio" name="status" value="" checked><span>Belum bayar</span></label>
+          <label><input type="radio" name="status" value=""><span>Belum bayar</span></label>
           <label><input type="radio" name="status" value="dp"><span>DP</span></label>
-          <label><input type="radio" name="status" value="lunas"><span>Lunas</span></label>
+          <label><input type="radio" name="status" value="lunas" checked><span>Lunas</span></label>
         </div>
       </div>
     </div>
@@ -249,7 +270,7 @@ body.lihat #form { display: none; }
     <legend>Pengaturan Cetak</legend>
     <div class="grid">
       <label>Garansi servis (hari)<input name="garansi" inputmode="numeric" maxlength="4" placeholder="mis. 7"></label>
-      <label>Nama Hormat Kami<input name="penjual" maxlength="20" placeholder="Boleh kosong"></label>
+      <label>Nama Hormat Kami<input name="penjual" maxlength="20" value="Izzul Fahmi" placeholder="Boleh kosong"></label>
       <label class="penuh">Kertas cetak<select name="kertas"><option value="a5">A5 landscape</option><option value="a4">A4, setengah bagian atas</option></select></label>
     </div>
   </fieldset>
@@ -332,6 +353,7 @@ body.lihat #form { display: none; }
 <div class="bar">
   <div class="total-bar"><span id="labelBar">Total</span><strong id="totalBar">Rp 0</strong></div>
   <button type="button" class="tombol" id="baru">Nota Baru</button>
+  <button type="button" class="tombol pdf" id="unduhPdf">Download PDF</button>
   <button type="button" class="tombol utama" id="cetak">Cetak Nota</button>
 </div>
 <div id="kabar" role="status"></div>
@@ -346,6 +368,7 @@ body.lihat #form { display: none; }
   </form>
 </dialog>
 
-<script src="nota.js?v=3"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="nota.js?v=4"></script>
 </body>
 </html>

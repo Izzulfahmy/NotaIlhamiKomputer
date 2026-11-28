@@ -2,6 +2,7 @@
 const UNIT = ['PC', 'Printer', 'Jaringan', 'CCTV'];
 const KELENGKAPAN = ['Tas', 'Charger/Adaptor', 'Kabel Power', 'Tinta'];
 const MAKS = 10, KUNCI = 'ilhami-nota';
+const DEFAULT_NAMA = 'Izzul Fahmi';
 const form = document.getElementById('form');
 const daftar = document.getElementById('daftar');
 const $ = id => document.getElementById(id);
@@ -18,6 +19,12 @@ function hariIni() {
 }
 const nomorNota = urut => `IK-${hariIni().replace(/-/g, '').slice(2)}-${String(urut).padStart(3, '0')}`;
 
+function infoKabar(teks) {
+  $('kabar').textContent = teks;
+  clearTimeout(window._jedaKabar);
+  if (teks) window._jedaKabar = setTimeout(() => $('kabar').textContent = '', 2800);
+}
+
 function buatCek(wadah, nama, pilihan) {
   pilihan.forEach(p => {
     const l = document.createElement('label');
@@ -27,17 +34,33 @@ function buatCek(wadah, nama, pilihan) {
   });
 }
 
+function perbaruiWarnaJenis(sel) {
+  sel.classList.toggle('tipe-b', sel.value === 'B');
+  sel.classList.toggle('tipe-j', sel.value === 'J');
+}
+
 function tambahBarang(b = {}) {
   if (daftar.children.length >= MAKS) return;
   const div = document.createElement('div');
   div.className = 'barang';
   div.innerHTML = `
-    <select data-f="jenis" aria-label="Jenis"><option>Barang</option><option>Jasa</option></select>
+    <select data-f="jenis" aria-label="Jenis (B = Barang, J = Jasa)">
+      <option value="B">B</option>
+      <option value="J">J</option>
+    </select>
     <input data-f="nama" maxlength="50" aria-label="Nama barang atau jasa">
     <input data-f="qty" inputmode="numeric" maxlength="3" aria-label="Qty">
     <input data-f="harga" inputmode="numeric" class="uang" maxlength="13" aria-label="Harga satuan">
     <button type="button" class="tombol hapus" aria-label="Hapus baris">&times;</button>`;
-  div.querySelector('[data-f=jenis]').value = b.jenis || 'Barang';
+
+  const selJenis = div.querySelector('[data-f=jenis]');
+  // Kompatibilitas mundur jika draf lama masih menyimpan "Barang" atau "Jasa"
+  let jenisAwal = b.jenis || 'B';
+  if (jenisAwal === 'Barang') jenisAwal = 'B';
+  if (jenisAwal === 'Jasa') jenisAwal = 'J';
+  selJenis.value = jenisAwal;
+  perbaruiWarnaJenis(selJenis);
+
   div.querySelector('[data-f=nama]').value = b.nama || '';
   div.querySelector('[data-f=qty]').value = b.qty ?? '1';
   div.querySelector('[data-f=harga]').value = b.harga || '';
@@ -63,7 +86,7 @@ function ambilData() {
 const isi = (k, teks) => document.querySelector(`#nota [data-k="${k}"]`).textContent = teks;
 const kotak = (id, pilihan, terpilih) => $(id).replaceChildren(...pilihan.map(p => {
   const s = document.createElement('span');
-  s.textContent = `[${terpilih.includes(p) ? '✓' : '  '}] ${p}`;
+  s.textContent = `[${terpilih.includes(p) ? '✓' : '  '}] ${p}`;
   return s;
 }));
 
@@ -89,7 +112,8 @@ function perbarui() {
     sel[1].textContent = b.qty;
     const tanda = document.createElement('span');
     tanda.className = 'jenis';
-    tanda.textContent = `[${b.jenis}]`;
+    const labelJenis = (b.jenis === 'J' || b.jenis === 'Jasa') ? 'Jasa' : 'Barang';
+    tanda.textContent = `[${labelJenis}]`;
     sel[2].replaceChildren(tanda, b.nama);
     sel[3].textContent = harga ? ribuan(harga) : '';
     sel[4].textContent = jumlah ? ribuan(jumlah) : '';
@@ -101,8 +125,8 @@ function perbarui() {
   isi('diskon', diskon ? `Rp ${ribuan(diskon)}` : sub ? 'Rp -' : 'Rp');
   isi('dp', dp ? `Rp ${ribuan(dp)}` : sub ? 'Rp -' : 'Rp');
   isi('sisa', sub ? `Rp ${ribuan(sisa)}` : 'Rp');
-  const c = s => d.status === s ? '✓' : '  ';
-  isi('status', `[${c('lunas')}] LUNAS  [${c('dp')}] DP`);
+  const c = s => d.status === s ? '✓' : '  ';
+  isi('status', `[${c('lunas')}] LUNAS  [${c('dp')}] DP`);
 
   $('labelSisa').textContent = dp ? (d.status === 'lunas' ? 'Dibayar saat pelunasan' : 'Sisa yang harus dibayar') : 'Total';
   $('nilaiSisa').textContent = `Rp ${ribuan(sisa)}`;
@@ -124,6 +148,11 @@ function perbarui() {
 
 function muat(d) {
   form.reset();
+  // Terapkan nilai default sebelum menimpa dari data tersimpan
+  form.elements.teknisi.value = DEFAULT_NAMA;
+  form.elements.penjual.value = DEFAULT_NAMA;
+  form.elements.status.value = 'lunas';
+
   Object.entries(d).forEach(([k, v]) => {
     if (typeof v === 'string' && form.elements[k]) form.elements[k].value = v;
   });
@@ -150,6 +179,72 @@ function tab(lihat) {
   scrollTo(0, 0);
 }
 
+// Download PDF presisi 100%
+async function unduhPdf() {
+  if (typeof html2pdf === 'undefined') {
+    infoKabar('Library PDF belum termuat. Gunakan Cetak Nota -> Save as PDF.');
+    return;
+  }
+
+  const btn = $('unduhPdf');
+  const teksAsli = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Menyusun PDF...';
+
+  const d = ambilData();
+  const isA4 = d.kertas === 'a4';
+  const namaFile = `Nota_${d.nomor || 'Ilhami'}${d.nama ? '_' + d.nama.trim().replace(/\s+/g, '_') : ''}.pdf`;
+
+  // Kloning nota dalam ukuran fisik sebenarnya agar tidak terpengaruh skala layar HP
+  const wadahSementara = document.createElement('div');
+  Object.assign(wadahSementara.style, {
+    position: 'fixed',
+    left: '-9999px',
+    top: '0',
+    width: '210mm',
+    background: '#fff',
+    zIndex: '-1'
+  });
+
+  const klonNota = $('nota').cloneNode(true);
+  klonNota.style.width = '210mm';
+  klonNota.style.height = '147.6mm';
+  klonNota.style.margin = '0';
+  if (isA4) klonNota.style.borderBottom = '1px dashed #000';
+
+  wadahSementara.appendChild(klonNota);
+  document.body.appendChild(wadahSementara);
+
+  const opsi = {
+    margin: 0,
+    filename: namaFile,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: {
+      scale: 3,
+      useCORS: true,
+      letterRendering: true,
+      width: 794, // 210mm pada 96dpi
+      windowWidth: 794
+    },
+    jsPDF: {
+      unit: 'mm',
+      format: isA4 ? [210, 297] : [210, 148],
+      orientation: isA4 ? 'portrait' : 'landscape'
+    }
+  };
+
+  try {
+    await html2pdf().set(opsi).from(klonNota).save();
+    infoKabar(`PDF berhasil diunduh: ${namaFile}`);
+  } catch (err) {
+    infoKabar('Gagal membuat PDF. Coba gunakan Cetak Nota.');
+  } finally {
+    wadahSementara.remove();
+    btn.disabled = false;
+    btn.textContent = teksAsli;
+  }
+}
+
 buatCek('cekUnit', 'unit', UNIT);
 buatCek('cekKelengkapan', 'kelengkapan', KELENGKAPAN);
 
@@ -159,37 +254,55 @@ form.addEventListener('input', e => {
   if (t.dataset.f === 'qty' || t.name === 'garansi') t.value = t.value.replace(/\D/g, '');
   if (t.name === 'dp') {
     const s = form.elements.status;
-    if (angka(t.value) && s.value === '') s.value = 'dp';
-    if (!angka(t.value) && s.value === 'dp') s.value = '';
+    if (angka(t.value) && s.value === 'lunas') s.value = 'dp';
+    if (!angka(t.value) && s.value === 'dp') s.value = 'lunas';
   }
   perbarui();
 });
-form.addEventListener('change', perbarui);
+
+form.addEventListener('change', e => {
+  if (e.target.dataset.f === 'jenis') perbaruiWarnaJenis(e.target);
+  perbarui();
+});
 form.addEventListener('submit', e => e.preventDefault());
 
 $('tambah').onclick = () => { tambahBarang(); perbarui(); daftar.lastElementChild.querySelector('input').focus(); };
 $('tabIsi').onclick = () => tab(false);
 $('tabLihat').onclick = () => tab(true);
 $('cetak').onclick = () => window.print();
+$('unduhPdf').onclick = unduhPdf;
 $('baru').onclick = () => {
   $('dialog').returnValue = '';
   $('dialog').showModal();
 };
-let jeda;
+
 $('dialog').addEventListener('close', () => {
   if ($('dialog').returnValue !== 'ya') return;
   const simpan = baca(), lama = ambilData();
   const urut = (simpan.urut || 1) + 1;
   const nomor = nomorNota(urut);
   tulis({ urut });
-  muat({ nomor, tanggal: hariIni(), teknisi: lama.teknisi, penjual: lama.penjual, garansi: lama.garansi, kertas: lama.kertas });
+  muat({
+    nomor,
+    tanggal: hariIni(),
+    teknisi: lama.teknisi || DEFAULT_NAMA,
+    penjual: lama.penjual || DEFAULT_NAMA,
+    status: 'lunas',
+    garansi: lama.garansi,
+    kertas: lama.kertas
+  });
   tab(false);
-  $('kabar').textContent = `Nota baru ${nomor} siap diisi`;
-  clearTimeout(jeda);
-  jeda = setTimeout(() => $('kabar').textContent = '', 2500);
+  infoKabar(`Nota baru ${nomor} siap diisi`);
 });
 addEventListener('resize', skala);
 
 const awal = baca();
-muat(awal.draf || { nomor: nomorNota(awal.urut || 1), tanggal: hariIni(), kertas: 'a5' });
+muat(awal.draf || {
+  nomor: nomorNota(awal.urut || 1),
+  tanggal: hariIni(),
+  teknisi: DEFAULT_NAMA,
+  penjual: DEFAULT_NAMA,
+  status: 'lunas',
+  kertas: 'a5'
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
