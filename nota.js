@@ -101,6 +101,11 @@ function perbarui() {
 
   $('labelSisa').textContent = dp ? (d.status === 'lunas' ? 'Dibayar saat pelunasan' : 'Sisa yang harus dibayar') : 'Total';
   $('nilaiSisa').textContent = `Rp ${ribuan(sisa)}`;
+  $('ringkasSub').textContent = `Rp ${ribuan(sub)}`;
+  $('ringkasDiskon').textContent = `Rp ${ribuan(diskon)}`;
+  $('ringkasDp').textContent = `Rp ${ribuan(dp)}`;
+  $('totalBar').textContent = `Rp ${ribuan(sisa)}`;
+  $('labelBar').textContent = dp ? (d.status === 'lunas' ? 'Pelunasan' : 'Sisa bayar') : 'Total';
   $('peringatan').textContent = sub && diskon + dp > sub ? 'Diskon + DP lebih besar dari Sub Total. Periksa lagi angkanya.' : '';
 
   // Ukuran halaman cetak
@@ -162,13 +167,22 @@ $('tabIsi').onclick = () => tab(false);
 $('tabLihat').onclick = () => tab(true);
 $('cetak').onclick = () => window.print();
 $('baru').onclick = () => {
-  if (!confirm('Kosongkan isian dan buat nota baru?')) return;
+  $('dialog').returnValue = '';
+  $('dialog').showModal();
+};
+let jeda;
+$('dialog').addEventListener('close', () => {
+  if ($('dialog').returnValue !== 'ya') return;
   const simpan = baca(), lama = ambilData();
   const urut = (simpan.urut || 1) + 1;
+  const nomor = nomorNota(urut);
   tulis({ urut });
-  muat({ nomor: nomorNota(urut), tanggal: hariIni(), teknisi: lama.teknisi, penjual: lama.penjual, garansi: lama.garansi, kertas: lama.kertas });
+  muat({ nomor, tanggal: hariIni(), teknisi: lama.teknisi, penjual: lama.penjual, garansi: lama.garansi, kertas: lama.kertas });
   tab(false);
-};
+  $('kabar').textContent = `Nota baru ${nomor} siap diisi`;
+  clearTimeout(jeda);
+  jeda = setTimeout(() => $('kabar').textContent = '', 2500);
+});
 addEventListener('resize', skala);
 
 const awal = baca();

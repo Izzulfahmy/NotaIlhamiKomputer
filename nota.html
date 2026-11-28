@@ -12,60 +12,101 @@
 <style>
 /* ===================== Tampilan aplikasi ===================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: #EEF1F5; color: #10231C; padding-bottom: 76px; }
-.atas { background: #07553B; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.atas a { color: #fff; text-decoration: none; font-weight: 700; padding: 6px 10px; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; }
-.atas h1 { font-size: 1.05rem; }
-.tab { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; }
-.tab button { flex: 1; border: 0; background: none; padding: 12px; font: inherit; font-weight: 700; border-bottom: 3px solid transparent; color: #555; }
-.tab button.aktif { color: #07553B; border-color: #FFB300; }
-main { padding: 12px; max-width: 1500px; margin: 0 auto; }
-fieldset { border: 0; background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
-legend { float: left; width: 100%; font-weight: 800; color: #07553B; margin-bottom: 10px; }
-legend + * { clear: both; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-label { display: block; font-size: .82rem; font-weight: 600; min-width: 0; }
-input, select { width: 100%; min-height: 42px; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 16px; border: 1px solid #b8c2cc; border-radius: 6px; background: #fff; color: inherit; }
-input:focus, select:focus, button:focus-visible { outline: 3px solid #FFB300; outline-offset: 0; }
-.cek { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.cek label { display: flex; align-items: center; gap: 8px; border: 1px solid #b8c2cc; border-radius: 20px; padding: 8px 14px; font-size: .9rem; }
-.cek input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #07553B; }
-.barang { border: 1px solid #d5dce3; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: grid; gap: 8px; grid-template-columns: 70px 1fr 40px; align-items: end; }
-.barang .nm { grid-column: 1 / -1; }
-.tombol { border: 0; border-radius: 8px; padding: 12px 16px; font: inherit; font-weight: 700; cursor: pointer; background: #dde5ec; color: #10231C; }
-.tombol:disabled { opacity: .5; cursor: default; }
-.hapus { height: 42px; padding: 0; background: #fde8e8; color: #9b1c1c; }
-.ringkas { margin-top: 12px; font-size: 1.05rem; display: flex; justify-content: space-between; gap: 8px; border-top: 2px solid #07553B; padding-top: 10px; }
-.peringatan { color: #9b1c1c; font-size: .85rem; margin-top: 6px; }
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.15); padding: 10px 12px; display: flex; gap: 10px; justify-content: center; }
-.bar .tombol { flex: 1; max-width: 240px; }
-.bar .utama { background: #07553B; color: #fff; }
-.petunjuk { font-size: .82rem; color: #444; margin: 8px 0; }
+:root { --utama: #07553B; --muda: #E8F2EE; --garis: #D9E0E6; --redup: #5F6B76; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.35; background: #F3F5F7; color: #17232E; padding-bottom: 68px; }
+.atas { background: var(--utama); color: #fff; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+.atas a { color: #fff; text-decoration: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; background: rgba(255,255,255,.14); font-size: 16px; }
+.atas h1 { font-size: 14px; }
+.atas p { font-size: 11px; opacity: .8; }
+.tab { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--garis); }
+.tab button { flex: 1; border: 0; background: none; padding: 9px; font: inherit; font-weight: 600; color: var(--redup); border-bottom: 2px solid transparent; }
+.tab button.aktif { color: var(--utama); border-color: var(--utama); }
+main { padding: 10px; max-width: 1360px; margin: 0 auto; }
 
-/* ===== Form ringkas ===== */
-body { padding-bottom: 56px; }
-.atas { padding: 6px 12px; gap: 10px; }
-.atas a { padding: 3px 8px; font-size: .8rem; }
-.atas h1 { font-size: .92rem; }
-.tab button { padding: 7px; font-size: .85rem; }
-main { padding: 8px; }
-fieldset { padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; }
-legend { font-size: .82rem; margin-bottom: 5px; }
-.grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-label { font-size: .72rem; }
-input, select { min-height: 30px; height: 30px; margin-top: 2px; padding: 3px 7px; font-size: 13px; border-radius: 5px; }
-.cek { gap: 5px; margin-bottom: 6px; }
-.cek label { gap: 5px; padding: 3px 9px; font-size: .75rem; }
-.cek input { width: 14px; height: 14px; }
-.barang, .kepala { display: grid; grid-template-columns: minmax(0, 1fr) 42px 88px 30px; gap: 4px; }
-.barang { border: 0; padding: 0; margin-bottom: 4px; }
+fieldset { border: 1px solid var(--garis); background: #fff; border-radius: 8px; padding: 0 12px 12px; margin-bottom: 8px; min-width: 0; }
+legend { float: left; width: calc(100% + 24px); margin: 0 -12px 10px; padding: 7px 12px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--utama); border-bottom: 1px solid var(--garis); }
+legend + * { clear: both; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+.penuh { grid-column: 1 / -1; }
+label { display: block; font-size: 11.5px; font-weight: 600; color: var(--redup); min-width: 0; }
+input, select { display: block; width: 100%; height: 32px; margin-top: 3px; padding: 0 9px; font-family: inherit; font-size: 13px; font-weight: 400; color: #17232E; background: #fff; border: 1px solid #C5CFD8; border-radius: 6px; }
+input::placeholder { color: #9AA5AF; }
+input:focus, select:focus { outline: 0; border-color: var(--utama); box-shadow: 0 0 0 3px rgba(7,85,59,.15); }
+button:focus-visible { outline: 2px solid #FFB300; outline-offset: 2px; }
+
+.sub-judul { font-size: 11.5px; font-weight: 600; color: var(--redup); margin-bottom: 5px; }
+.cek { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.cek label { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 9px; border: 1px solid #C5CFD8; border-radius: 6px; font-size: 12px; color: #17232E; cursor: pointer; }
+.cek label:has(:checked) { background: var(--muda); border-color: var(--utama); }
+.cek input { width: 14px; height: 14px; margin: 0; flex: none; accent-color: var(--utama); }
+.cek + input { margin: 0 0 12px; }
+.cek + input:last-child { margin-bottom: 0; }
+
+.barang, .kepala { display: grid; grid-template-columns: minmax(0, 1fr) 40px 86px 28px; gap: 4px; align-items: center; }
+.kepala { font-size: 11px; font-weight: 600; color: var(--redup); margin-bottom: 4px; }
+.barang { margin-bottom: 4px; }
 .barang input { margin: 0; }
-.kepala { font-size: .72rem; font-weight: 600; margin-bottom: 3px; }
-.tombol { padding: 6px 12px; font-size: .82rem; border-radius: 6px; }
-.hapus { height: 30px; padding: 0; }
-.ringkas { margin-top: 6px; padding-top: 5px; font-size: .9rem; }
-.bar { padding: 7px 10px; gap: 8px; }
-.bar .tombol { padding: 9px; max-width: 200px; }
+.barang [data-f=qty] { text-align: center; padding: 0 2px; }
+.barang [data-f=harga] { text-align: right; }
+.hapus { height: 28px; border: 0; background: none; color: #98A2AC; font-size: 18px; border-radius: 6px; cursor: pointer; }
+.hapus:hover { background: #FDECEC; color: #B42318; }
+#tambah { width: 100%; height: 30px; margin-top: 4px; border: 1px dashed #9FB5AC; background: none; color: var(--utama); font: inherit; font-weight: 600; border-radius: 6px; cursor: pointer; }
+#tambah:disabled { opacity: .45; cursor: default; }
+
+.segmen { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3px; border: 1px solid #C5CFD8; border-radius: 6px; overflow: hidden; }
+.segmen label { position: relative; text-align: center; cursor: pointer; }
+.segmen label + label { border-left: 1px solid #C5CFD8; }
+.segmen input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmen span { display: block; line-height: 30px; font-size: 12px; color: #17232E; }
+.segmen :checked + span { background: var(--utama); color: #fff; }
+.segmen :focus-visible + span { box-shadow: inset 0 0 0 2px #FFB300; }
+
+.ringkas { margin-top: 10px; background: var(--muda); border-radius: 6px; padding: 8px 10px; font-variant-numeric: tabular-nums; }
+.ringkas div { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
+.ringkas .akhir { margin-top: 5px; padding-top: 6px; border-top: 1px solid #B9D3C9; font-size: 15px; font-weight: 700; color: var(--utama); }
+.peringatan { color: #B42318; font-size: 12px; margin-top: 5px; }
+.peringatan:empty { display: none; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--garis); padding: 9px 12px; display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.bar .total-bar { margin-right: auto; font-size: 11px; color: var(--redup); }
+.bar .total-bar strong { display: block; font-size: 15px; color: #17232E; font-variant-numeric: tabular-nums; }
+.tombol { height: 36px; padding: 0 16px; border: 1px solid #C5CFD8; border-radius: 6px; background: #fff; color: #17232E; font: 600 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.tombol.utama { background: var(--utama); border-color: var(--utama); color: #fff; }
+
+dialog { margin: auto; width: min(340px, calc(100% - 32px)); border: 0; border-radius: 10px; padding: 18px; color: #17232E; box-shadow: 0 16px 48px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(15,25,35,.45); }
+dialog h2 { font-size: 15px; margin-bottom: 6px; }
+dialog p { color: var(--redup); margin-bottom: 16px; }
+dialog .aksi { display: flex; justify-content: flex-end; gap: 8px; }
+#kabar { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 20; background: #17232E; color: #fff; padding: 8px 14px; border-radius: 6px; white-space: nowrap; font-size: 12.5px; }
+#kabar:empty { display: none; }
+.petunjuk { font-size: 12px; color: var(--redup); margin: 8px 0; }
+/* Jarak dirapatkan */
+.atas { padding: 6px 12px; }
+.atas p { display: none; }
+.tab button { padding: 7px; }
+main { padding: 8px; }
+fieldset { padding: 0 10px 8px; margin-bottom: 6px; }
+legend { width: calc(100% + 20px); margin: 0 -10px 6px; padding: 4px 10px; }
+.grid { gap: 5px 8px; }
+label { font-size: 11px; }
+input, select { height: 29px; margin-top: 2px; }
+.sub-judul { font-size: 11px; margin-bottom: 3px; }
+.cek { gap: 4px; margin-bottom: 4px; }
+.cek.empat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cek label { height: 27px; gap: 5px; padding: 0 6px; font-size: 11.5px; }
+.empat label { gap: 3px; padding: 0 3px; font-size: 11px; }
+.empat input { width: 12px; height: 12px; }
+.cek + input { margin-bottom: 7px; }
+.barang, .kepala { grid-template-columns: minmax(0, 1fr) 36px 84px 24px; }
+.barang { margin-bottom: 3px; }
+.barang .hapus { height: 29px; width: 24px; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 400; color: #98A2AC; }
+#tambah { height: 27px; margin-top: 2px; }
+.segmen span { line-height: 27px; }
+.ringkas { margin-top: 7px; padding: 5px 9px; font-size: 12px; }
+.ringkas .akhir { margin-top: 3px; padding-top: 3px; font-size: 14px; }
+.bar { padding: 7px 10px; }
+.tombol { height: 34px; padding: 0 13px; }
 /* iPhone memperbesar layar jika huruf isian di bawah 16px */
 @supports (-webkit-touch-callout: none) { input, select { font-size: 16px; } }
 
@@ -76,12 +117,12 @@ body.lihat #form { display: none; }
 /* Layar lebar: form dan nota berdampingan */
 @media screen and (min-width: 1000px) {
   .tab { display: none; }
-  main { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; gap: 16px; align-items: start; }
+  main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; }
   #form, body.lihat #form { display: block; }
-  #pratinjau { display: block; position: sticky; top: 12px; }
+  #pratinjau { display: block; position: sticky; top: 14px; }
 }
 #bingkai { overflow: hidden; }
-#kertas { width: 210mm; transform-origin: 0 0; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+#kertas { width: 210mm; transform-origin: 0 0; box-shadow: 0 1px 8px rgba(0,0,0,.14); }
 
 /* ===================== Desain nota (ukuran cetak) ===================== */
 #nota { width: 210mm; height: 147.6mm; padding: 5mm 8mm; overflow: hidden; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.2; text-align: left; }
@@ -127,7 +168,7 @@ body.lihat #form { display: none; }
 @media print {
   html, body { background: #fff; padding: 0; margin: 0; width: 210mm; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .atas, .tab, #form, .bar, .petunjuk { display: none !important; }
+  .atas, .tab, #form, .bar, .petunjuk, #kabar, dialog { display: none !important; }
   main { display: block !important; padding: 0; margin: 0; max-width: none; }
   #pratinjau { display: block !important; position: static !important; }
   #bingkai { height: auto !important; overflow: visible; }
@@ -138,7 +179,7 @@ body.lihat #form { display: none; }
 </head>
 <body>
 
-<div class="atas"><a href="index.html">&larr; Beranda</a><h1>Nota Pembelian &amp; Servis</h1></div>
+<div class="atas"><a href="index.html" aria-label="Kembali ke beranda">&larr;</a><div><h1>Nota Pembelian &amp; Servis</h1><p>Ilhami Komputer</p></div></div>
 <div class="tab">
   <button type="button" id="tabIsi" class="aktif">Isi Data</button>
   <button type="button" id="tabLihat">Lihat Nota</button>
@@ -151,49 +192,60 @@ body.lihat #form { display: none; }
     <div class="grid">
       <label>No. Nota<input name="nomor" maxlength="22"></label>
       <label>Tanggal<input name="tanggal" type="date"></label>
-      <label>Teknisi<input name="teknisi" maxlength="22"></label>
+      <label class="penuh">Teknisi<input name="teknisi" maxlength="22" placeholder="Nama teknisi"></label>
     </div>
   </fieldset>
   <fieldset>
     <legend>Pelanggan</legend>
     <div class="grid">
-      <label>Nama<input name="nama" maxlength="30"></label>
-      <label>Alamat<input name="alamat" maxlength="32"></label>
-      <label>No. HP<input name="hp" type="tel" maxlength="18"></label>
+      <label>Nama<input name="nama" maxlength="30" placeholder="Nama pelanggan"></label>
+      <label>No. HP<input name="hp" type="tel" maxlength="18" placeholder="08..."></label>
+      <label class="penuh">Alamat<input name="alamat" maxlength="32" placeholder="Desa, kecamatan"></label>
     </div>
   </fieldset>
   <fieldset>
-    <legend>Unit / Layanan</legend>
-    <div class="cek" id="cekUnit"></div>
-    <label>Keterangan unit<input name="unitLain" maxlength="26" placeholder="mis. Laptop Asus"></label>
-  </fieldset>
-  <fieldset>
-    <legend>Kelengkapan Unit</legend>
+    <legend>Unit &amp; Kelengkapan</legend>
+    <p class="sub-judul">Unit / layanan</p>
+    <div class="cek empat" id="cekUnit"></div>
+    <input name="unitLain" maxlength="26" aria-label="Keterangan unit" placeholder="Keterangan unit, mis. Laptop Asus">
+    <p class="sub-judul">Kelengkapan yang dibawa</p>
     <div class="cek" id="cekKelengkapan"></div>
-    <label>Kelengkapan lain<input name="kelengkapanLain" maxlength="40" placeholder="mis. Mouse, flashdisk"></label>
+    <input name="kelengkapanLain" maxlength="40" aria-label="Kelengkapan lain" placeholder="Kelengkapan lain, mis. Mouse">
   </fieldset>
   <fieldset>
-    <legend>Barang / Jasa (maksimal 10)</legend>
+    <legend>Barang / Jasa</legend>
     <div class="kepala" aria-hidden="true"><span>Nama barang / jasa</span><span>Qty</span><span>Harga (Rp)</span></div>
     <div id="daftar"></div>
-    <button type="button" class="tombol" id="tambah">+ Tambah baris</button>
+    <button type="button" id="tambah">+ Tambah baris (maks. 10)</button>
   </fieldset>
   <fieldset>
     <legend>Pembayaran</legend>
     <div class="grid">
-      <label>Diskon (Rp)<input name="diskon" inputmode="numeric" class="uang" maxlength="13"></label>
-      <label>DP / Uang Muka (Rp)<input name="dp" inputmode="numeric" class="uang" maxlength="13"></label>
-      <label>Status<select name="status"><option value="">Belum bayar</option><option value="dp">DP</option><option value="lunas">Lunas</option></select></label>
+      <label>Diskon (Rp)<input name="diskon" inputmode="numeric" class="uang" maxlength="13" placeholder="0"></label>
+      <label>DP / Uang Muka (Rp)<input name="dp" inputmode="numeric" class="uang" maxlength="13" placeholder="0"></label>
+      <div class="penuh">
+        <p class="sub-judul">Status pembayaran</p>
+        <div class="segmen" role="radiogroup" aria-label="Status pembayaran">
+          <label><input type="radio" name="status" value="" checked><span>Belum bayar</span></label>
+          <label><input type="radio" name="status" value="dp"><span>DP</span></label>
+          <label><input type="radio" name="status" value="lunas"><span>Lunas</span></label>
+        </div>
+      </div>
     </div>
-    <div class="ringkas"><span id="labelSisa">Total</span><strong id="nilaiSisa">Rp 0</strong></div>
+    <div class="ringkas">
+      <div><span>Sub Total</span><span id="ringkasSub"></span></div>
+      <div><span>Diskon</span><span id="ringkasDiskon"></span></div>
+      <div><span>DP / Uang Muka</span><span id="ringkasDp"></span></div>
+      <div class="akhir"><span id="labelSisa">Total</span><span id="nilaiSisa">Rp 0</span></div>
+    </div>
     <p class="peringatan" id="peringatan" role="alert"></p>
   </fieldset>
   <fieldset>
-    <legend>Garansi, Tanda Tangan &amp; Kertas</legend>
+    <legend>Pengaturan Cetak</legend>
     <div class="grid">
-      <label>Garansi servis (hari)<input name="garansi" inputmode="numeric" maxlength="4"></label>
-      <label>Nama Hormat Kami<input name="penjual" maxlength="20"></label>
-      <label>Kertas cetak<select name="kertas"><option value="a5">A5 landscape</option><option value="a4">A4, setengah atas</option></select></label>
+      <label>Garansi servis (hari)<input name="garansi" inputmode="numeric" maxlength="4" placeholder="mis. 7"></label>
+      <label>Nama Hormat Kami<input name="penjual" maxlength="20" placeholder="Boleh kosong"></label>
+      <label class="penuh">Kertas cetak<select name="kertas"><option value="a5">A5 landscape</option><option value="a4">A4, setengah bagian atas</option></select></label>
     </div>
   </fieldset>
 </form>
@@ -273,9 +325,21 @@ body.lihat #form { display: none; }
 </main>
 
 <div class="bar">
+  <div class="total-bar"><span id="labelBar">Total</span><strong id="totalBar">Rp 0</strong></div>
   <button type="button" class="tombol" id="baru">Nota Baru</button>
   <button type="button" class="tombol utama" id="cetak">Cetak Nota</button>
 </div>
+<div id="kabar" role="status"></div>
+<dialog id="dialog" aria-labelledby="judulDialog">
+  <form method="dialog">
+    <h2 id="judulDialog">Buat nota baru?</h2>
+    <p>Isian nota saat ini akan dikosongkan. Cetak atau simpan sebagai PDF dulu jika masih diperlukan.</p>
+    <div class="aksi">
+      <button class="tombol" value="batal" autofocus>Batal</button>
+      <button class="tombol utama" value="ya" id="ya">Buat Nota Baru</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="nota.js"></script>
 </body>
