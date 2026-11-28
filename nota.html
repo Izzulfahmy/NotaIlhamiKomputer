@@ -171,8 +171,21 @@ body.lihat #form { display: none; }
 #nota .kotak-judul { font-size: 8pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-bottom: .5mm; padding-bottom: .3mm; }
 #nota .pilihan { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1mm; padding-top: .8mm; font-size: 8.5pt; white-space: nowrap; }
 #nota .titik-panjang { height: 4.2mm; line-height: 4mm; font-size: 8pt; white-space: nowrap; overflow: hidden; border-bottom: 1px dotted #000; }
-#nota table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-#nota th, #nota td { border: 1px solid #000; overflow: hidden; }
+
+/* Tabel dengan garis seragam (anti garis ganda di PDF/html2canvas) */
+#nota table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  border-top: 1px solid #000;
+  border-left: 1px solid #000;
+}
+#nota th, #nota td {
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  overflow: hidden;
+}
 #nota th { text-align: center; height: 5.5mm; font-size: 8.5pt; text-transform: uppercase; background: #eee; }
 #nota .item td { height: 6mm; }
 #nota .sel { height: 5mm; line-height: 5mm; padding: 0 1.2mm; overflow: hidden; white-space: nowrap; }
@@ -369,6 +382,6 @@ body.lihat #form { display: none; }
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="nota.js?v=4"></script>
+<script src="nota.js?v=7"></script>
 </body>
 </html>
