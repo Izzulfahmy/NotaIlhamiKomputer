@@ -42,6 +42,33 @@ input:focus, select:focus, button:focus-visible { outline: 3px solid #FFB300; ou
 .bar .utama { background: #07553B; color: #fff; }
 .petunjuk { font-size: .82rem; color: #444; margin: 8px 0; }
 
+/* ===== Form ringkas ===== */
+body { padding-bottom: 56px; }
+.atas { padding: 6px 12px; gap: 10px; }
+.atas a { padding: 3px 8px; font-size: .8rem; }
+.atas h1 { font-size: .92rem; }
+.tab button { padding: 7px; font-size: .85rem; }
+main { padding: 8px; }
+fieldset { padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; }
+legend { font-size: .82rem; margin-bottom: 5px; }
+.grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+label { font-size: .72rem; }
+input, select { min-height: 30px; height: 30px; margin-top: 2px; padding: 3px 7px; font-size: 13px; border-radius: 5px; }
+.cek { gap: 5px; margin-bottom: 6px; }
+.cek label { gap: 5px; padding: 3px 9px; font-size: .75rem; }
+.cek input { width: 14px; height: 14px; }
+.barang, .kepala { display: grid; grid-template-columns: minmax(0, 1fr) 42px 88px 30px; gap: 4px; }
+.barang { border: 0; padding: 0; margin-bottom: 4px; }
+.barang input { margin: 0; }
+.kepala { font-size: .72rem; font-weight: 600; margin-bottom: 3px; }
+.tombol { padding: 6px 12px; font-size: .82rem; border-radius: 6px; }
+.hapus { height: 30px; padding: 0; }
+.ringkas { margin-top: 6px; padding-top: 5px; font-size: .9rem; }
+.bar { padding: 7px 10px; gap: 8px; }
+.bar .tombol { padding: 9px; max-width: 200px; }
+/* iPhone memperbesar layar jika huruf isian di bawah 16px */
+@supports (-webkit-touch-callout: none) { input, select { font-size: 16px; } }
+
 /* Ponsel: tab bergantian */
 #pratinjau { display: none; }
 body.lihat #pratinjau { display: block; }
@@ -49,7 +76,7 @@ body.lihat #form { display: none; }
 /* Layar lebar: form dan nota berdampingan */
 @media screen and (min-width: 1000px) {
   .tab { display: none; }
-  main { display: grid; grid-template-columns: minmax(360px, 440px) 1fr; gap: 16px; align-items: start; }
+  main { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; gap: 16px; align-items: start; }
   #form, body.lihat #form { display: block; }
   #pratinjau { display: block; position: sticky; top: 12px; }
 }
@@ -147,6 +174,7 @@ body.lihat #form { display: none; }
   </fieldset>
   <fieldset>
     <legend>Barang / Jasa (maksimal 10)</legend>
+    <div class="kepala" aria-hidden="true"><span>Nama barang / jasa</span><span>Qty</span><span>Harga (Rp)</span></div>
     <div id="daftar"></div>
     <button type="button" class="tombol" id="tambah">+ Tambah baris</button>
   </fieldset>

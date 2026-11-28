@@ -32,9 +32,9 @@ function tambahBarang(b = {}) {
   const div = document.createElement('div');
   div.className = 'barang';
   div.innerHTML = `
-    <label class="nm">Nama barang / jasa<input data-f="nama" maxlength="55"></label>
-    <label>Qty<input data-f="qty" inputmode="numeric" maxlength="3"></label>
-    <label>Harga satuan (Rp)<input data-f="harga" inputmode="numeric" class="uang" maxlength="13"></label>
+    <input data-f="nama" maxlength="55" aria-label="Nama barang atau jasa">
+    <input data-f="qty" inputmode="numeric" maxlength="3" aria-label="Qty">
+    <input data-f="harga" inputmode="numeric" class="uang" maxlength="13" aria-label="Harga satuan">
     <button type="button" class="tombol hapus" aria-label="Hapus baris">&times;</button>`;
   div.querySelector('[data-f=nama]').value = b.nama || '';
   div.querySelector('[data-f=qty]').value = b.qty ?? '1';
