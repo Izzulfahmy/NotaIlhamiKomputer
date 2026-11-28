@@ -220,9 +220,49 @@ body.lihat #form { display: none; }
 #nota .total td { background: #eee; font-weight: bold; }
 #nota td.gabung { padding: 0; vertical-align: top; }
 #nota .bawah { display: flex; height: 27mm; }
-#nota .catatan { width: 50%; padding: 1mm 1.5mm; border-right: 1px solid #000; overflow: hidden; }
-#nota .catatan-judul { font-size: 8pt; font-weight: bold; }
-#nota .catatan-isi { font-size: 7pt; line-height: 1.3; margin-top: .5mm; }
+
+/* Bagian Catatan / Garansi: Rata kanan-kiri, baris kedua lurus huruf pertama, plus ucapan penutup */
+#nota .catatan {
+  width: 50%;
+  padding: 1mm 1.8mm;
+  border-right: 1px solid #000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#nota .catatan-judul { font-size: 7.8pt; font-weight: bold; margin-bottom: .4mm; }
+#nota .catatan-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 6.7pt;
+  line-height: 1.25;
+}
+#nota .catatan-daftar li {
+  position: relative;
+  padding-left: 2.6mm;
+  text-align: justify;
+  text-justify: inter-word;
+  margin-bottom: .35mm;
+}
+#nota .catatan-daftar li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: bold;
+}
+#nota .catatan-ucapan {
+  font-size: 6.8pt;
+  font-weight: bold;
+  font-style: italic;
+  text-align: center;
+  border-top: 1px dotted #000;
+  padding-top: .5mm;
+  margin-top: .3mm;
+}
+
 #nota .ttd { width: 25%; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 1mm; text-align: center; font-size: 8pt; }
 #nota .ttd + .ttd { border-left: 1px solid #000; }
 #nota .ttd-nama { white-space: nowrap; overflow: hidden; max-width: 100%; }
@@ -380,8 +420,14 @@ body.lihat #form { display: none; }
           <td class="gabung" colspan="3" rowspan="5">
             <div class="bawah">
               <div class="catatan">
-                <div class="catatan-judul">Catatan / Garansi:</div>
-                <div class="catatan-isi">• Garansi servis <span data-k="garansi">.....</span> hari sejak unit diambil.<br>• Garansi tidak berlaku jika segel rusak, terkena air, terjatuh, atau tersambar petir.<br>• Nota ini harap dibawa saat klaim garansi / pengambilan unit.</div>
+                <div>
+                  <div class="catatan-judul">Catatan / Garansi:</div>
+                  <ul class="catatan-daftar">
+                    <li>Garansi servis <span data-k="garansi">.....</span> hari sejak unit diambil (nota wajib dibawa saat klaim).</li>
+                    <li>Garansi tidak berlaku jika segel rusak, terkena cairan, terjatuh, atau tersambar petir.</li>
+                  </ul>
+                </div>
+                <div class="catatan-ucapan">Terima kasih atas kepercayaan Anda berbelanja &amp; servis di toko kami.</div>
               </div>
               <div class="ttd"><div>Pelanggan,</div><div class="ttd-nama">(.............................)</div></div>
               <div class="ttd"><div>Hormat Kami,</div><div class="ttd-nama" data-k="penjual"></div></div>
@@ -421,6 +467,6 @@ body.lihat #form { display: none; }
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="nota.js?v=9"></script>
+<script src="nota.js?v=10"></script>
 </body>
 </html>
