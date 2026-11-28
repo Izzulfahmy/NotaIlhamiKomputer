@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nota Pembelian &amp; Servis - Ilhami Komputer</title>
+<meta name="theme-color" content="#07553B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<style id="halaman"></style>
+<style>
+/* ===================== Tampilan aplikasi ===================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: #EEF1F5; color: #10231C; padding-bottom: 76px; }
+.atas { background: #07553B; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.atas a { color: #fff; text-decoration: none; font-weight: 700; padding: 6px 10px; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; }
+.atas h1 { font-size: 1.05rem; }
+.tab { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; }
+.tab button { flex: 1; border: 0; background: none; padding: 12px; font: inherit; font-weight: 700; border-bottom: 3px solid transparent; color: #555; }
+.tab button.aktif { color: #07553B; border-color: #FFB300; }
+main { padding: 12px; max-width: 1500px; margin: 0 auto; }
+fieldset { border: 0; background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
+legend { float: left; width: 100%; font-weight: 800; color: #07553B; margin-bottom: 10px; }
+legend + * { clear: both; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+label { display: block; font-size: .82rem; font-weight: 600; min-width: 0; }
+input, select { width: 100%; min-height: 42px; margin-top: 4px; padding: 8px 10px; font: inherit; font-size: 16px; border: 1px solid #b8c2cc; border-radius: 6px; background: #fff; color: inherit; }
+input:focus, select:focus, button:focus-visible { outline: 3px solid #FFB300; outline-offset: 0; }
+.cek { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cek label { display: flex; align-items: center; gap: 8px; border: 1px solid #b8c2cc; border-radius: 20px; padding: 8px 14px; font-size: .9rem; }
+.cek input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #07553B; }
+.barang { border: 1px solid #d5dce3; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: grid; gap: 8px; grid-template-columns: 70px 1fr 40px; align-items: end; }
+.barang .nm { grid-column: 1 / -1; }
+.tombol { border: 0; border-radius: 8px; padding: 12px 16px; font: inherit; font-weight: 700; cursor: pointer; background: #dde5ec; color: #10231C; }
+.tombol:disabled { opacity: .5; cursor: default; }
+.hapus { height: 42px; padding: 0; background: #fde8e8; color: #9b1c1c; }
+.ringkas { margin-top: 12px; font-size: 1.05rem; display: flex; justify-content: space-between; gap: 8px; border-top: 2px solid #07553B; padding-top: 10px; }
+.peringatan { color: #9b1c1c; font-size: .85rem; margin-top: 6px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.15); padding: 10px 12px; display: flex; gap: 10px; justify-content: center; }
+.bar .tombol { flex: 1; max-width: 240px; }
+.bar .utama { background: #07553B; color: #fff; }
+.petunjuk { font-size: .82rem; color: #444; margin: 8px 0; }
+
+/* Ponsel: tab bergantian */
+#pratinjau { display: none; }
+body.lihat #pratinjau { display: block; }
+body.lihat #form { display: none; }
+/* Layar lebar: form dan nota berdampingan */
+@media screen and (min-width: 1000px) {
+  .tab { display: none; }
+  main { display: grid; grid-template-columns: minmax(360px, 440px) 1fr; gap: 16px; align-items: start; }
+  #form, body.lihat #form { display: block; }
+  #pratinjau { display: block; position: sticky; top: 12px; }
+}
+#bingkai { overflow: hidden; }
+#kertas { width: 210mm; transform-origin: 0 0; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+
+/* ===================== Desain nota (ukuran cetak) ===================== */
+#nota { width: 210mm; height: 147.6mm; padding: 5mm 8mm; overflow: hidden; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.2; text-align: left; }
+#nota .kop { display: flex; justify-content: space-between; align-items: center; height: 20.5mm; padding-bottom: 1.8mm; border-bottom: 3px double #000; margin-bottom: 1.5mm; }
+#nota .merek { display: flex; align-items: center; gap: 3mm; }
+#nota .logo { width: 17mm; height: 17mm; flex: none; }
+#nota .nama-toko { font-size: 20pt; font-weight: bold; letter-spacing: 1px; line-height: 1.1; }
+#nota .layanan { font-size: 8.5pt; font-weight: bold; margin-top: .5mm; }
+#nota .alamat { font-size: 8pt; margin-top: .8mm; }
+#nota .info { width: 60mm; }
+#nota .judul { font-weight: bold; text-align: center; border: 1px solid #000; padding: .5mm; margin-bottom: .8mm; font-size: 8.5pt; }
+#nota .isian { display: flex; align-items: flex-end; height: 4.2mm; font-size: 8.5pt; white-space: nowrap; }
+#nota .isian .label { width: 16mm; flex: none; }
+#nota .isian .titik { width: 3mm; flex: none; }
+#nota .isian .nilai { flex: 1; min-width: 0; height: 4mm; line-height: 4mm; overflow: hidden; border-bottom: 1px dotted #000; }
+#nota .info .isian { height: 3.9mm; }
+#nota .info .nilai { height: 3.7mm; line-height: 3.7mm; }
+#nota .kotak-wrap { display: grid; grid-template-columns: 40% 25% 1fr; gap: 1.5mm; height: 20mm; margin-bottom: 1.5mm; }
+#nota .kotak { border: 1px solid #000; padding: .8mm 1.5mm; overflow: hidden; min-width: 0; }
+#nota .kotak-judul { font-size: 8pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-bottom: .5mm; padding-bottom: .3mm; }
+#nota .pilihan { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1mm; padding-top: .8mm; font-size: 8.5pt; white-space: nowrap; }
+#nota .titik-panjang { height: 4.2mm; line-height: 4mm; font-size: 8pt; white-space: nowrap; overflow: hidden; border-bottom: 1px dotted #000; }
+#nota table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#nota th, #nota td { border: 1px solid #000; overflow: hidden; }
+#nota th { text-align: center; height: 5.5mm; font-size: 8.5pt; text-transform: uppercase; background: #eee; }
+#nota .item td { height: 6mm; }
+#nota .sel { height: 5mm; line-height: 5mm; padding: 0 1.2mm; overflow: hidden; white-space: nowrap; }
+#nota .tengah { text-align: center; }
+#nota .kanan { text-align: right; }
+#nota .bayar td { height: 5.4mm; }
+#nota .bayar .sel { height: 4.6mm; line-height: 4.6mm; font-size: 8.5pt; }
+#nota .label-bayar { font-weight: bold; }
+#nota .total td { background: #eee; font-weight: bold; }
+#nota td.gabung { padding: 0; vertical-align: top; }
+#nota .bawah { display: flex; height: 27mm; }
+#nota .catatan { width: 50%; padding: 1mm 1.5mm; border-right: 1px solid #000; overflow: hidden; }
+#nota .catatan-judul { font-size: 8pt; font-weight: bold; }
+#nota .catatan-isi { font-size: 7pt; line-height: 1.3; margin-top: .5mm; }
+#nota .ttd { width: 25%; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 1mm; text-align: center; font-size: 8pt; }
+#nota .ttd + .ttd { border-left: 1px solid #000; }
+#nota .ttd-nama { white-space: nowrap; overflow: hidden; max-width: 100%; }
+
+@media print {
+  html, body { background: #fff; padding: 0; margin: 0; width: 210mm; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .atas, .tab, #form, .bar, .petunjuk { display: none !important; }
+  main { display: block !important; padding: 0; margin: 0; max-width: none; }
+  #pratinjau { display: block !important; position: static !important; }
+  #bingkai { height: auto !important; overflow: visible; }
+  #kertas { transform: none !important; box-shadow: none; }
+  body.a4 #nota { border-bottom: 1px dashed #000; }
+}
+</style>
+</head>
+<body>
+
+<div class="atas"><a href="index.html">&larr; Beranda</a><h1>Nota Pembelian &amp; Servis</h1></div>
+<div class="tab">
+  <button type="button" id="tabIsi" class="aktif">Isi Data</button>
+  <button type="button" id="tabLihat">Lihat Nota</button>
+</div>
+
+<main>
+<form id="form" autocomplete="off">
+  <fieldset>
+    <legend>Transaksi</legend>
+    <div class="grid">
+      <label>No. Nota<input name="nomor" maxlength="22"></label>
+      <label>Tanggal<input name="tanggal" type="date"></label>
+      <label>Teknisi<input name="teknisi" maxlength="22"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Pelanggan</legend>
+    <div class="grid">
+      <label>Nama<input name="nama" maxlength="30"></label>
+      <label>Alamat<input name="alamat" maxlength="32"></label>
+      <label>No. HP<input name="hp" type="tel" maxlength="18"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Unit / Layanan</legend>
+    <div class="cek" id="cekUnit"></div>
+    <label>Keterangan unit<input name="unitLain" maxlength="26" placeholder="mis. Laptop Asus"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Kelengkapan Unit</legend>
+    <div class="cek" id="cekKelengkapan"></div>
+    <label>Kelengkapan lain<input name="kelengkapanLain" maxlength="40" placeholder="mis. Mouse, flashdisk"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Barang / Jasa (maksimal 10)</legend>
+    <div id="daftar"></div>
+    <button type="button" class="tombol" id="tambah">+ Tambah baris</button>
+  </fieldset>
+  <fieldset>
+    <legend>Pembayaran</legend>
+    <div class="grid">
+      <label>Diskon (Rp)<input name="diskon" inputmode="numeric" class="uang" maxlength="13"></label>
+      <label>DP / Uang Muka (Rp)<input name="dp" inputmode="numeric" class="uang" maxlength="13"></label>
+      <label>Status<select name="status"><option value="">Belum bayar</option><option value="dp">DP</option><option value="lunas">Lunas</option></select></label>
+    </div>
+    <div class="ringkas"><span id="labelSisa">Total</span><strong id="nilaiSisa">Rp 0</strong></div>
+    <p class="peringatan" id="peringatan" role="alert"></p>
+  </fieldset>
+  <fieldset>
+    <legend>Garansi, Tanda Tangan &amp; Kertas</legend>
+    <div class="grid">
+      <label>Garansi servis (hari)<input name="garansi" inputmode="numeric" maxlength="4"></label>
+      <label>Nama Hormat Kami<input name="penjual" maxlength="20"></label>
+      <label>Kertas cetak<select name="kertas"><option value="a5">A5 landscape</option><option value="a4">A4, setengah atas</option></select></label>
+    </div>
+  </fieldset>
+</form>
+
+<section id="pratinjau" aria-label="Pratinjau nota">
+  <div id="bingkai"><div id="kertas">
+  <div id="nota">
+    <header class="kop">
+      <div class="merek">
+        <svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Logo Ilhami Komputer">
+        <path fill="#000000" d="M38 4h14v18H38zM63 4h14v18H63zM88 4h14v18H88zM38 118h14v18H38zM63 118h14v18H63zM88 118h14v18H88zM4 38h18v14H4zM4 63h18v14H4zM4 88h18v14H4zM118 38h18v14h-18zM118 63h18v14h-18zM118 88h18v14h-18z"></path>
+        <rect x="20" y="20" width="100" height="100" rx="8" fill="#000000"></rect>
+        <g transform="translate(70 70) scale(0.84) translate(-70 -70)">
+          <path fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linejoin="miter" d="M44 32v76M44 70h22M96 32L66 70L96 108"></path>
+          <g fill="#FFFFFF"><circle cx="44" cy="32" r="11"></circle><circle cx="44" cy="108" r="11"></circle><circle cx="96" cy="32" r="11"></circle><circle cx="96" cy="108" r="11"></circle><circle cx="66" cy="70" r="11"></circle></g>
+        </g>
+      </svg>
+        <div>
+          <div class="nama-toko">ILHAMI KOMPUTER</div>
+          <div class="layanan">PENJUALAN &amp; SERVIS: PC • PRINTER • JARINGAN • CCTV</div>
+          <div class="alamat">Jln. Sumatra Dukuhdempok Wuluhan Jember | Telp / WA: 085213655760</div>
+        </div>
+      </div>
+      <div class="info">
+        <div class="judul">NOTA PEMBELIAN &amp; SERVIS</div>
+        <div class="isian"><span class="label">No. Nota</span><span class="titik">:</span><span class="nilai" data-k="nomor"></span></div>
+        <div class="isian"><span class="label">Tanggal</span><span class="titik">:</span><span class="nilai" data-k="tanggal"></span></div>
+        <div class="isian"><span class="label">Teknisi</span><span class="titik">:</span><span class="nilai" data-k="teknisi"></span></div>
+      </div>
+    </header>
+    <div class="kotak-wrap">
+      <div class="kotak">
+        <div class="kotak-judul">Pelanggan</div>
+        <div class="isian"><span class="label">Kepada</span><span class="titik">:</span><span class="nilai" data-k="nama"></span></div>
+        <div class="isian"><span class="label">Alamat</span><span class="titik">:</span><span class="nilai" data-k="alamat"></span></div>
+        <div class="isian"><span class="label">No. HP</span><span class="titik">:</span><span class="nilai" data-k="hp"></span></div>
+      </div>
+      <div class="kotak">
+        <div class="kotak-judul">Unit / Layanan</div>
+        <div class="pilihan" id="notaUnit"></div>
+        <div class="titik-panjang" data-k="unitLain"></div>
+      </div>
+      <div class="kotak">
+        <div class="kotak-judul">Kelengkapan Unit</div>
+        <div class="pilihan" id="notaKelengkapan"></div>
+        <div class="titik-panjang" data-k="kelengkapanLain"></div>
+      </div>
+    </div>
+    <table>
+      <colgroup><col style="width:5%"><col style="width:7%"><col style="width:52%"><col style="width:18%"><col style="width:18%"></colgroup>
+      <thead><tr><th>No</th><th>Qty</th><th>Nama Barang / Jasa Servis</th><th>Harga</th><th>Jumlah</th></tr></thead>
+      <tbody id="notaBarang"></tbody>
+      <tbody>
+        <tr class="bayar">
+          <td class="gabung" colspan="3" rowspan="5">
+            <div class="bawah">
+              <div class="catatan">
+                <div class="catatan-judul">Catatan / Garansi:</div>
+                <div class="catatan-isi">• Garansi servis <span data-k="garansi">.....</span> hari sejak unit diambil.<br>• Garansi tidak berlaku jika segel rusak, terkena air, terjatuh, atau tersambar petir.<br>• Nota ini harap dibawa saat klaim garansi / pengambilan unit.</div>
+              </div>
+              <div class="ttd"><div>Pelanggan,</div><div class="ttd-nama">(.............................)</div></div>
+              <div class="ttd"><div>Hormat Kami,</div><div class="ttd-nama" data-k="penjual"></div></div>
+            </div>
+          </td>
+          <td><div class="sel label-bayar">Sub Total</div></td><td><div class="sel" data-k="sub"></div></td>
+        </tr>
+        <tr class="bayar"><td><div class="sel label-bayar">Diskon</div></td><td><div class="sel" data-k="diskon"></div></td></tr>
+        <tr class="bayar"><td><div class="sel label-bayar">DP / Uang Muka</div></td><td><div class="sel" data-k="dp"></div></td></tr>
+        <tr class="bayar total"><td><div class="sel label-bayar">SISA / TOTAL</div></td><td><div class="sel" data-k="sisa"></div></td></tr>
+        <tr class="bayar"><td><div class="sel label-bayar">Pembayaran</div></td><td><div class="sel tengah" data-k="status"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div></div>
+  <p class="petunjuk">Saat mencetak: pilih ukuran kertas yang sama dengan pilihan "Kertas cetak", skala 100%, margin None, dan matikan Headers and footers.</p>
+</section>
+</main>
+
+<div class="bar">
+  <button type="button" class="tombol" id="baru">Nota Baru</button>
+  <button type="button" class="tombol utama" id="cetak">Cetak Nota</button>
+</div>
+
+<script src="nota.js"></script>
+</body>
+</html>
