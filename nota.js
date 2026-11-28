@@ -174,7 +174,7 @@ function tab(lihat) {
   scrollTo(0, 0);
 }
 
-// Download PDF presisi 100% (tidak terpotong di kiri/kanan)
+// Download PDF presisi 100% dengan logo SVG ter-render sempurna
 async function unduhPdf() {
   if (typeof html2pdf === 'undefined') {
     infoKabar('Library PDF belum termuat. Gunakan Cetak Nota -> Save as PDF.');
@@ -213,9 +213,29 @@ async function unduhPdf() {
   });
   if (isA4) klonNota.style.borderBottom = '1px dashed #000';
 
+  // Konversi <svg class="logo"> menjadi <img> Data URI agar tidak hilang di html2canvas
+  const svgLogo = klonNota.querySelector('svg.logo');
+  if (svgLogo) {
+    const svgClone = svgLogo.cloneNode(true);
+    svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    svgClone.setAttribute('width', '65');
+    svgClone.setAttribute('height', '65');
+    const svgString = new XMLSerializer().serializeToString(svgClone);
+    const imgLogo = document.createElement('img');
+    imgLogo.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+    imgLogo.className = 'logo';
+    Object.assign(imgLogo.style, { width: '17mm', height: '17mm', flex: 'none', display: 'block' });
+    svgLogo.replaceWith(imgLogo);
+  }
+
   overlay.appendChild(klonNota);
   document.body.appendChild(overlay);
 
+  // Tunggu logo <img> selesai dimuat dan render 2 frame
+  const imgBaru = klonNota.querySelector('img.logo');
+  if (imgBaru && !imgBaru.complete) {
+    await new Promise(resolve => { imgBaru.onload = resolve; imgBaru.onerror = resolve; });
+  }
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
   const lebarPx = klonNota.offsetWidth;
