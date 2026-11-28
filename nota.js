@@ -32,10 +32,12 @@ function tambahBarang(b = {}) {
   const div = document.createElement('div');
   div.className = 'barang';
   div.innerHTML = `
-    <input data-f="nama" maxlength="55" aria-label="Nama barang atau jasa">
+    <select data-f="jenis" aria-label="Jenis"><option>Barang</option><option>Jasa</option></select>
+    <input data-f="nama" maxlength="50" aria-label="Nama barang atau jasa">
     <input data-f="qty" inputmode="numeric" maxlength="3" aria-label="Qty">
     <input data-f="harga" inputmode="numeric" class="uang" maxlength="13" aria-label="Harga satuan">
     <button type="button" class="tombol hapus" aria-label="Hapus baris">&times;</button>`;
+  div.querySelector('[data-f=jenis]').value = b.jenis || 'Barang';
   div.querySelector('[data-f=nama]').value = b.nama || '';
   div.querySelector('[data-f=qty]').value = b.qty ?? '1';
   div.querySelector('[data-f=harga]').value = b.harga || '';
@@ -85,7 +87,10 @@ function perbarui() {
     const qty = angka(b.qty), harga = angka(b.harga), jumlah = qty * harga;
     sub += jumlah;
     sel[1].textContent = b.qty;
-    sel[2].textContent = b.nama;
+    const tanda = document.createElement('span');
+    tanda.className = 'jenis';
+    tanda.textContent = `[${b.jenis}]`;
+    sel[2].replaceChildren(tanda, b.nama);
     sel[3].textContent = harga ? ribuan(harga) : '';
     sel[4].textContent = jumlah ? ribuan(jumlah) : '';
   });

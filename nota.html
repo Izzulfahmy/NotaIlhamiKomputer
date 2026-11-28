@@ -107,6 +107,11 @@ input, select { height: 29px; margin-top: 2px; }
 .ringkas .akhir { margin-top: 3px; padding-top: 3px; font-size: 14px; }
 .bar { padding: 7px 10px; }
 .tombol { height: 34px; padding: 0 13px; }
+.barang, .kepala { grid-template-columns: 68px minmax(0, 1fr) 32px 76px 22px; }
+.barang select { margin: 0; padding: 0 2px; font-size: 12px; }
+.barang input { padding: 0 6px; }
+.barang .hapus { width: 22px; }
+#nota .jenis { font-size: 7.5pt; font-weight: bold; margin-right: 1.2mm; }
 /* iPhone memperbesar layar jika huruf isian di bawah 16px */
 @supports (-webkit-touch-callout: none) { input, select { font-size: 16px; } }
 
@@ -214,7 +219,7 @@ body.lihat #form { display: none; }
   </fieldset>
   <fieldset>
     <legend>Barang / Jasa</legend>
-    <div class="kepala" aria-hidden="true"><span>Nama barang / jasa</span><span>Qty</span><span>Harga (Rp)</span></div>
+    <div class="kepala" aria-hidden="true"><span>Jenis</span><span>Nama</span><span>Qty</span><span>Harga (Rp)</span></div>
     <div id="daftar"></div>
     <button type="button" id="tambah">+ Tambah baris (maks. 10)</button>
   </fieldset>
@@ -341,6 +346,6 @@ body.lihat #form { display: none; }
   </form>
 </dialog>
 
-<script src="nota.js"></script>
+<script src="nota.js?v=3"></script>
 </body>
 </html>
